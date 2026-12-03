@@ -10,7 +10,7 @@ window.TREE_ME_CONFIG = {
     name: '我是DJ哇咔咔',
     url: 'https://mp.weixin.qq.com/s/ko7Ay2gG8640djt7_GtVpw',
     avatar: './assets/author.jpg',   // 分享页左上角头像
-    tip: '',                          // 打赏链接（赞赏码 / 爱发电），留空则点了提示「还在准备」
+    tip: 'https://mp.weixin.qq.com/s/ko7Ay2gG8640djt7_GtVpw',   // 「为作者打赏」点这里
     github: 'https://github.com/Carlos-Iverson/Christmas-tree-but-it-is-your-friend',
   },
 };
