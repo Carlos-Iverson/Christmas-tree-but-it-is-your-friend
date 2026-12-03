@@ -3,7 +3,7 @@
 把朋友的脸种到一棵会跳舞的 3D 圣诞树上，挂满整活挂饰，生成一张带二维码的贺卡。
 扫码的人只能看、不能改 —— 但可以一键种一棵自己的。
 
-**在线体验：[tree-me.pages.dev](https://tree-me.pages.dev)**
+**在线体验：[friendmas-tree.pages.dev](https://friendmas-tree.pages.dev)**
 
 <p>
   <img src="docs/share.jpg" width="30%" alt="分享页" />

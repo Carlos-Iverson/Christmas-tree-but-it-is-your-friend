@@ -1702,3 +1702,16 @@ touch 拖动：transform 正常变化
 
 实测：brand cy=31，faceBtn cy=31，actions cy=31 —— 三者同一条中线
 回归 ×2：problems=0
+
+
+---
+
+## v580：站点改名 friendmas-tree
+
+- 新建/启用 Cloudflare Pages 项目 **friendmas-tree**，线上地址变为 https://friendmas-tree.pages.dev
+- 旧的 tree-me.pages.dev 继续可用（已发出的二维码不会失效）
+- Worker `PUBLIC_ORIGIN` 改为新域名；`ALLOWED_ORIGIN` 同时允许两个域名
+- 两个 Pages 项目的 `PROXY_TOKEN` 与 Worker Secret 同步换成新的随机值
+- 扫码页树名移到**页面顶部正中**（实测水平偏移 0px）
+
+验证：新域名建树 201、分享链接指向新域名、挂饰正常、树名居中

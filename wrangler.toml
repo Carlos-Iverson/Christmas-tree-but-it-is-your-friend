@@ -17,9 +17,9 @@ database_id = "a4960162-cb89-4352-9fb8-0fd87f987f9b"
 
 [vars]
 # 分享链接里写的前台域名
-PUBLIC_ORIGIN = "https://tree-me.pages.dev"
+PUBLIC_ORIGIN = "https://friendmas-tree.pages.dev"
 # 允许哪些页面调用接口（逗号分隔）
-ALLOWED_ORIGIN = "https://tree-me.pages.dev"
+ALLOWED_ORIGIN = "https://tree-me.pages.dev,https://friendmas-tree.pages.dev"
 
 [observability]
 enabled = true

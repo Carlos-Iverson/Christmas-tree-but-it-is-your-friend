@@ -8,7 +8,7 @@
 
 一个圣诞树 UGC 小游戏：上传脸 → 种一棵会跳舞的 3D 树 → 挂饰（带软绳物理）→ 生成带二维码的贺卡长图 → 朋友扫码看只读的 3D 树。
 
-- 线上：https://tree-me.pages.dev
+- 线上：https://friendmas-tree.pages.dev
 - 仓库：https://github.com/Carlos-Iverson/Christmas-tree-but-it-is-your-friend
 - 技术栈：静态 HTML/CSS/原生 ES Module + three.js（importmap，无构建） + Cloudflare Pages + Pages Function（同源代理） + Worker + D1
 
