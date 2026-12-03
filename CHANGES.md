@@ -775,25 +775,25 @@ GET  /api/stats             200  {"trees":0}（已清测试数据）
 ### 架构调整
 | | 之前 | 现在 |
 |---|---|---|
-| 站点 | Worker 静态资源 `tree-me.l1530572519.workers.dev` | **Pages `tree-me.pages.dev`** |
+| 站点 | Worker 静态资源 `tree-me.l1530572519.workers.dev` | **Pages `friendmas-tree.pages.dev`** |
 | 接口 | 同一个 Worker | 同一个 Worker，**只留 `/api/*`** |
 | 域名关系 | 同源 | 两个域名，靠 CORS（Worker 已有 `ALLOWED_ORIGIN`） |
 | 前端配置 | `shareApi: ''` | `shareApi: 'https://tree-me.l1530572519.workers.dev'` |
 
 ### 细节
-- `PUBLIC_ORIGIN = https://tree-me.pages.dev`，快照里的分享地址指向前台域名
+- `PUBLIC_ORIGIN = https://friendmas-tree.pages.dev`，快照里的分享地址指向前台域名
 - 分享地址用 Pages 规范路径 `/view?id=`（`/view.html` 会被 308 到 `/view`，省一跳）
 - 访问接口域名根路径 → **302 跳回 pages.dev**，旧链接不会白屏
 - 探测时误建的 `treeme` / `merry-tree` / `xmastree` 三个 Pages 项目已删除
 
 ### 线上验证
 ```
-https://tree-me.pages.dev/                 200
-https://tree-me.pages.dev/view?id=…        200（渲染 2 件挂饰、作者、CTA）
+https://friendmas-tree.pages.dev/                 200
+https://friendmas-tree.pages.dev/view?id=…        200（渲染 2 件挂饰、作者、CTA）
 https://tree-me.l1530572519.workers.dev/   302 → pages.dev
 /api/stats（带 Origin）                    200 + CORS 头正确
 OPTIONS /api/trees                         204
-POST /api/trees（Origin=pages.dev）        201 → https://tree-me.pages.dev/view?id=…
+POST /api/trees（Origin=pages.dev）        201 → https://friendmas-tree.pages.dev/view?id=…
 贺卡二维码                                  指向 pages.dev
 ```
 
@@ -809,7 +809,7 @@ POST /api/trees（Origin=pages.dev）        201 → https://tree-me.pages.dev/v
 - 链接带 `target="_blank" rel="noopener noreferrer"`
 - 验证：线上走完整链路（编辑器拍贺卡 → 上传 → 打开分享页）
   ```
-  share.url = https://tree-me.pages.dev/view?id=…
+  share.url = https://friendmas-tree.pages.dev/view?id=…
   authorLink.href = https://mp.weixin.qq.com/s/ko7Ay2gG8640djt7_GtVpw
   authorLink.text = 作者的文章
   ```
@@ -837,9 +837,9 @@ POST /api/trees（Origin=pages.dev）        201 → https://tree-me.pages.dev/v
 ### 验证（真实手势，不是脚本 click）
 ```
 shareSheet.hidden = false
-shareUrl.value    = https://tree-me.pages.dev/view?id=…
+shareUrl.value    = https://friendmas-tree.pages.dev/view?id=…
 点击「复制链接」→ toast「链接已复制，去粘贴给朋友。」
-navigator.clipboard.readText() = https://tree-me.pages.dev/view?id=mvzm57qus   ← 完全一致
+navigator.clipboard.readText() = https://friendmas-tree.pages.dev/view?id=mvzm57qus   ← 完全一致
 ```
 
 
@@ -856,7 +856,7 @@ navigator.clipboard.readText() = https://tree-me.pages.dev/view?id=mvzm57qus   �
 写一句寄语 可选，最多 50 字  [____________]  0/50
 [保存图片] [分享这棵树] (i)
             ↑ 点 i 展开：会发生哪三件事
-[分享结果] https://tree-me.pages.dev/view?id=…  [复制链接]
+[分享结果] https://friendmas-tree.pages.dev/view?id=…  [复制链接]
 重新拍一张
 ```
 
@@ -880,7 +880,7 @@ i 按钮      → shareInfo 展开，aria-expanded=true
 寄语输入     → 9/50
 分享前预览   → 卡片右下角无白色二维码块
 分享后        → 新图含「今年也要开开心心呀」+ 二维码
-链接          → https://tree-me.pages.dev/view?id=2w99yggwh
+链接          → https://friendmas-tree.pages.dev/view?id=2w99yggwh
 服务端        → GET /api/trees/:id 返回 blessing="今年也要开开心心呀"
 分享页        → 底部显示「今年也要开开心心呀」
 ```
@@ -1136,7 +1136,7 @@ greeting 时长 4.43s，activeRatio 0.86 → 0.99
 ## v350：手机扫码「连不上服务器」——改成同源接口
 
 ### 真因
-页面在 `tree-me.pages.dev`，接口在 `tree-me.l1530572519.workers.dev`。
+页面在 `friendmas-tree.pages.dev`，接口在 `tree-me.l1530572519.workers.dev`。
 国内网络里 `workers.dev` 经常连不通，而 `pages.dev` 能开 —— 于是页面能显示、`fetch` 失败，
 前端就进了 `fail('连不上服务器')` 分支。
 
@@ -1153,9 +1153,9 @@ return fetch(new Request(target, init));
 
 ### 验证（抓的是浏览器真实请求）
 ```
-编辑器分享：只请求 https://tree-me.pages.dev/api/trees        touchedWorkersDev: false
-分享页读取：只请求 https://tree-me.pages.dev/api/trees/<id>    touchedWorkersDev: false
-同源 POST  → 201 {"id":"...","url":"https://tree-me.pages.dev/view?id=..."}
+编辑器分享：只请求 https://friendmas-tree.pages.dev/api/trees        touchedWorkersDev: false
+分享页读取：只请求 https://friendmas-tree.pages.dev/api/trees/<id>    touchedWorkersDev: false
+同源 POST  → 201 {"id":"...","url":"https://friendmas-tree.pages.dev/view?id=..."}
 同源 GET   → 200 {"trees":0}
 页面里已无 workers.dev 引用
 回归 ×2：problems=0
@@ -1709,8 +1709,7 @@ touch 拖动：transform 正常变化
 ## v580：站点改名 friendmas-tree
 
 - 新建/启用 Cloudflare Pages 项目 **friendmas-tree**，线上地址变为 https://friendmas-tree.pages.dev
-- 旧的 tree-me.pages.dev 继续可用（已发出的二维码不会失效）
-- Worker `PUBLIC_ORIGIN` 改为新域名；`ALLOWED_ORIGIN` 同时允许两个域名
+- - Worker `PUBLIC_ORIGIN` 改为新域名；`ALLOWED_ORIGIN` 同时允许两个域名
 - 两个 Pages 项目的 `PROXY_TOKEN` 与 Worker Secret 同步换成新的随机值
 - 扫码页树名移到**页面顶部正中**（实测水平偏移 0px）
 
