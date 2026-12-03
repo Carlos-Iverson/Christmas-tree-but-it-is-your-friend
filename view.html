@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>看看这棵圣诞树 · TREE ME</title>
+  <meta name="description" content="一棵别人种的 3D 圣诞树，可以拖动看看。" />
+  <meta name="theme-color" content="#150e0a" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="看看这棵圣诞树 · TREE ME" />
+  <meta property="og:description" content="一棵别人种的 3D 圣诞树，可以拖动看看。" />
+  <meta property="og:site_name" content="TREE ME" />
+  <meta property="og:image" content="https://tree-me.pages.dev/assets/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://tree-me.pages.dev/assets/og.jpg" />
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./css/style.css?v=92" />
+  <link rel="stylesheet" href="./css/view.css?v=16" />
+  <!-- 首屏先给一张模糊海报，避免长时间白屏/黑屏 -->
+  <link rel="preload" as="image" href="./assets/og.jpg" />
+  <link rel="preload" as="fetch" href="./assets/xmastree.glb" />
+</head>
+<body>
+  <div class="page">
+    <main class="stage theme-night" id="stage">
+      <div class="stage-bg" aria-hidden="true">
+        <div class="bg-aurora"></div>
+        <div class="stars"></div>
+        <div class="moon"></div>
+        <div class="room-bokeh"><span></span><span></span><span></span><span></span></div>
+        <div class="paper-grid"></div>
+        <div class="floor-glow"></div>
+        <div class="stage-grain"></div>
+      </div>
+      <canvas class="snow-canvas" id="snowCanvas" aria-hidden="true"></canvas>
+
+      <header class="view-top">
+        <div class="view-host">
+          <img class="view-avatar" id="viewAvatar" alt="" hidden />
+          <div class="view-host-text">
+            <span class="view-tree-name" id="ownerName">正在打开…</span>
+            <a class="view-tip" id="viewTip" href="#" hidden>为作者打赏</a>
+          </div>
+        </div>
+        <div class="view-top-right">
+          <a class="view-gh" id="viewGithub" href="#" target="_blank" rel="noopener noreferrer" hidden>GitHub</a>
+        </div>
+      </header>
+
+      <div class="tree-stage">
+        <div class="main-tree3d" id="mainTree3dWrap">
+          <canvas id="mainTree3d" aria-label="3D 圣诞树"></canvas>
+          <div class="main-tree-loader" id="mainTreeLoader">
+            <div class="loader-poster" aria-hidden="true"></div>
+            <span class="tree3d-spinner"></span>
+            <b>正在把这棵树搬过来</b>
+            <small id="loaderText">模型加载中…</small>
+            <div class="loader-bar"><i id="loaderFill"></i></div>
+          </div>
+        </div>
+        <div class="view-hint" id="viewHint" hidden>拖动可 360° 看看这棵树</div>
+      </div>
+
+      <footer class="view-bar" id="viewBar">
+        <p class="view-action" id="viewAction" hidden></p>
+        <p class="view-blessing" id="viewBlessing" hidden></p>
+        <a class="view-cta" id="makeOne" href="./">
+          <span>把我的脸也种上去</span>
+          <span class="view-cta-arrow" aria-hidden="true">→</span>
+        </a>
+      </footer>
+
+      <div class="view-error" id="viewError" hidden>
+        <b id="errTitle">这棵树不在了</b>
+        <p id="errText">链接可能过期了，或者复制时少了几位。</p>
+        <a class="view-cta" href="./">去种一棵自己的</a>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    window.__TREE_READONLY = true;
+  </script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./js/vendor/three.module.js",
+        "three/addons/": "./js/vendor/addons/"
+      }
+    }
+  </script>
+  <script src="./js/config.js"></script>
+  <script type="module" src="./js/view-main.js?v=15"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+﻿# 不发布到公网：开发/构建产物、服务端代码、测试数据
+data/
+server/
+worker/
+tools/
+preview/
+node_modules/
+.git/
+.wrangler/
+wrangler.toml
+.assetsignore
+*.md
+
+# 旧的/未引用的构建产物
+js/tree3d.js
+js/tree3d-ball.js
+assets/_ornament-variants/
+assets/ornaments/_shrink-report.json
+assets/ornaments/ornament-sizes.json
+assets/xmastree-processed.glb
+assets/goodvertree-starfix.glb

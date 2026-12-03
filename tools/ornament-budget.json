@@ -1,0 +1,225 @@
+{
+    "_note": "挂饰预算规格。硬上限，超出即 FAIL。1 unit = 树高 1.0。本表已按 2026-12-01 实测修订：简单几何道具 400 面即可无损，带薄片/细节的（铃铛冬青叶、水豚五官）必须给到 1200。maxVerts 取 maxTris 的 2.5 倍。",
+    "default": {
+        "maxTris": 600,
+        "maxVerts": 1500,
+        "maxMaterials": 1,
+        "maxImages": 1,
+        "maxImageSize": 512,
+        "maxNodes": 6,
+        "maxBytes": 262144,
+        "allowAnimations": false,
+        "allowSkins": false,
+        "allowMorph": false,
+        "pivotTop": true,
+        "maxAbsXZ": 0.35
+    },
+    "targets": {
+        "star": {
+            "maxTris": 400,
+            "maxVerts": 1000,
+            "targetTris": 280,
+            "size": 0.1
+        },
+        "cranberry": {
+            "maxTris": 480,
+            "maxVerts": 1200,
+            "targetTris": 350,
+            "size": 0.06
+        },
+        "candy": {
+            "maxTris": 400,
+            "maxVerts": 1000,
+            "targetTris": 320,
+            "size": 0.13
+        },
+        "bell": {
+            "maxTris": 1300,
+            "maxVerts": 3250,
+            "targetTris": 1200,
+            "size": 0.07
+        },
+        "snowflake": {
+            "maxTris": 240,
+            "maxVerts": 600,
+            "targetTris": 160,
+            "size": 0.075
+        },
+        "snowman": {
+            "maxTris": 600,
+            "maxVerts": 1500,
+            "targetTris": 410,
+            "size": 0.09
+        },
+        "aurora": {
+            "maxTris": 600,
+            "maxVerts": 1500,
+            "targetTris": 400,
+            "size": 0.08
+        },
+        "ginger": {
+            "maxTris": 260,
+            "maxVerts": 650,
+            "targetTris": 180,
+            "size": 0.07
+        },
+        "gift": {
+            "maxTris": 400,
+            "maxVerts": 1000,
+            "targetTris": 400,
+            "size": 0.07
+        },
+        "jacket": {
+            "maxTris": 520,
+            "maxVerts": 1300,
+            "targetTris": 380,
+            "size": 0.09
+        },
+        "poop": {
+            "targetTris": 360,
+            "maxVerts": 1100,
+            "size": 0.07,
+            "maxTris": 450
+        },
+        "plaque": {
+            "maxTris": 120,
+            "maxVerts": 300,
+            "targetTris": 60,
+            "size": 0.08
+        },
+        "kapibala": {
+            "maxTris": 1300,
+            "maxVerts": 3250,
+            "targetTris": 1200,
+            "size": 0.09
+        },
+        "laowu": {
+            "maxTris": 600,
+            "maxVerts": 1500,
+            "targetTris": 450,
+            "size": 0.09
+        },
+        "wreath": {
+            "maxTris": 500,
+            "maxVerts": 1250,
+            "targetTris": 400,
+            "size": 0.09
+        },
+        "holly": {
+            "maxTris": 450,
+            "maxVerts": 1100,
+            "targetTris": 400,
+            "size": 0.06
+        },
+        "mitten": {
+            "maxTris": 450,
+            "maxVerts": 1100,
+            "targetTris": 400,
+            "size": 0.07
+        },
+        "hat": {
+            "maxTris": 450,
+            "maxVerts": 1100,
+            "targetTris": 400,
+            "size": 0.1
+        },
+        "jikuai": {
+            "targetTris": 800,
+            "maxVerts": 2250,
+            "size": 0.09,
+            "maxTris": 900
+        },
+        "nailong2": {
+            "targetTris": 1200,
+            "maxVerts": 3250,
+            "size": 0.09,
+            "maxTris": 1300
+        },
+        "nailong": {
+            "targetTris": 1200,
+            "maxVerts": 3250,
+            "size": 0.09,
+            "maxTris": 1300
+        },
+        "wangba": {
+            "maxTris": 6000,
+            "maxVerts": 8000,
+            "targetTris": 6000,
+            "size": 0.09,
+            "maxMaterials": 1,
+            "maxImages": 1,
+            "maxImageSize": 1024,
+            "maxBytes": 614400,
+            "maxNodes": 6,
+            "allowAnimations": false,
+            "allowSkins": false,
+            "allowMorph": false,
+            "pivotTop": true,
+            "maxAbsXZ": 0.35
+        },
+        "abei": {
+            "maxTris": 6000,
+            "maxVerts": 8000,
+            "targetTris": 6000,
+            "size": 0.09,
+            "maxMaterials": 1,
+            "maxImages": 1,
+            "maxImageSize": 1024,
+            "maxBytes": 614400,
+            "maxNodes": 6,
+            "allowAnimations": false,
+            "allowSkins": false,
+            "allowMorph": false,
+            "pivotTop": true,
+            "maxAbsXZ": 0.35
+        },
+        "dj": {
+            "maxTris": 6000,
+            "maxVerts": 8000,
+            "targetTris": 6000,
+            "size": 0.1,
+            "maxMaterials": 1,
+            "maxImages": 1,
+            "maxImageSize": 1024,
+            "maxBytes": 614400,
+            "maxNodes": 6,
+            "allowAnimations": false,
+            "allowSkins": false,
+            "allowMorph": false,
+            "pivotTop": true,
+            "maxAbsXZ": 0.35
+        },
+        "maoge": {
+            "maxTris": 6000,
+            "maxVerts": 8000,
+            "targetTris": 6000,
+            "size": 0.09,
+            "maxMaterials": 1,
+            "maxImages": 1,
+            "maxImageSize": 1024,
+            "maxBytes": 614400,
+            "maxNodes": 6,
+            "allowAnimations": false,
+            "allowSkins": false,
+            "allowMorph": false,
+            "pivotTop": true,
+            "maxAbsXZ": 0.35
+        },
+        "peargod": {
+            "maxTris": 6000,
+            "maxVerts": 8000,
+            "targetTris": 6000,
+            "size": 0.09,
+            "maxMaterials": 1,
+            "maxImages": 1,
+            "maxImageSize": 1024,
+            "maxBytes": 614400,
+            "maxNodes": 6,
+            "allowAnimations": false,
+            "allowSkins": false,
+            "allowMorph": false,
+            "pivotTop": true,
+            "maxAbsXZ": 0.35
+        }
+    }
+}

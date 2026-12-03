@@ -1,0 +1,285 @@
+/* View-only share page chrome. The 3D stage itself reuses css/style.css. */
+
+/* index.html wraps the stage in .app (a flex column); the share page has no
+   .app, so replicate that here or the stage collapses to its content height. */
+.page { display: flex; flex-direction: column; }
+.stage { flex: 1 1 auto; min-height: 0; }
+
+.view-top {
+  position: relative;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(14px + env(safe-area-inset-top)) 16px 0;
+}
+
+.view-owner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--serif, Georgia, serif);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink, #f8efdf);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+  min-width: 0;
+}
+.view-owner span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 56vw;
+}
+.view-owner-mark { color: var(--accent, #d1482f); font-size: 13px; }
+
+.view-badge {
+  flex: 0 0 auto;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(28, 17, 12, 0.6);
+  border: 1px solid rgba(233, 192, 138, 0.24);
+  color: rgba(248, 239, 223, 0.66);
+  font-size: 11.5px;
+  letter-spacing: 0.01em;
+  backdrop-filter: none;
+}
+
+/* bottom bar: author + primary call to action */
+.view-bar {
+  position: relative;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(21, 14, 10, 0) 0%, rgba(21, 14, 10, 0.86) 46%, rgba(21, 14, 10, 0.97) 100%);
+}
+
+.view-author {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  color: var(--ink-2, rgba(248, 239, 223, 0.76));
+  font-size: 13px;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color 150ms ease, border-color 150ms ease;
+}
+.view-author:hover { color: var(--ink, #f8efdf); border-bottom-color: rgba(233, 192, 138, 0.5); }
+.view-author-k {
+  font-size: 11px;
+  color: rgba(233, 192, 138, 0.8);
+  letter-spacing: 0.06em;
+}
+.view-author span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 58vw; }
+
+.view-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 20px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #e2573c 0%, #c8391f 100%);
+  color: #fff6ea;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 196, 0.35),
+    0 10px 26px rgba(200, 57, 31, 0.36);
+  transition: transform 90ms ease, background 150ms ease;
+}
+.view-cta:hover { background: linear-gradient(180deg, #ec6549 0%, #d2432a 100%); }
+.view-cta:active { transform: scale(0.97); }
+.view-cta-arrow { font-size: 15px; opacity: 0.9; }
+
+/* error state */
+.view-error {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 32px;
+  text-align: center;
+  background: rgba(16, 10, 7, 0.92);
+}
+.view-error b { font-family: var(--serif, Georgia, serif); font-size: 22px; color: var(--ink, #f8efdf); }
+.view-error p { margin: 0; max-width: 34ch; color: rgba(248, 239, 223, 0.66); font-size: 13.5px; line-height: 1.6; }
+
+/* keep the hint line out of the share page */
+.main-tree-hint { display: none; }
+
+/* 暖纸主题：浅底深字，底栏也换成浅纸渐变，否则浅字糊在浅底上 */
+.stage.theme-paper .view-owner { color: var(--paper-ink, #2c1d13); text-shadow: none; }
+.stage.theme-paper .view-owner-mark { color: var(--accent, #d1482f); }
+.stage.theme-paper .view-badge {
+  background: rgba(255, 255, 255, 0.74);
+  border-color: rgba(150, 108, 58, 0.3);
+  color: rgba(44, 29, 19, 0.62);
+}
+.stage.theme-paper .view-blessing { color: rgba(44, 29, 19, 0.86); text-shadow: none; }
+.stage.theme-paper .view-bar {
+  background: linear-gradient(180deg, rgba(250, 244, 232, 0) 0%, rgba(250, 244, 232, 0.86) 46%, rgba(250, 244, 232, 0.98) 100%);
+}
+.stage.theme-paper .view-author { color: rgba(44, 29, 19, 0.7); }
+.stage.theme-paper .view-author:hover { color: #2c1d13; border-bottom-color: rgba(150, 108, 58, 0.5); }
+.stage.theme-paper .view-author-k { color: #8a5a22; }
+
+@media (max-width: 480px) {
+  .view-owner { font-size: 16px; }
+  .view-author span:last-child { max-width: 80vw; }
+  .view-badge { display: none; }
+  .view-bar { flex-direction: column; align-items: stretch; gap: 10px; }
+  .view-author { justify-content: center; }
+  .view-cta { justify-content: center; width: 100%; height: 48px; }
+}
+
+/* 树主写的寄语 */
+.view-blessing {
+  position: relative;
+  z-index: 12;
+  margin: 0 0 6px;
+  padding: 0 18px;
+  text-align: center;
+  font-family: var(--serif, Georgia, serif);
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  line-height: 1.55;
+  color: rgba(255, 240, 215, 0.92);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* 分享页：这棵树在做什么动作 */
+.view-action {
+  position: relative;
+  z-index: 12;
+  margin: 0 0 4px;
+  text-align: center;
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  color: rgba(255, 236, 208, 0.6);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+}
+.stage.theme-paper .view-action { color: rgba(44, 29, 19, 0.5); text-shadow: none; }
+
+/* 加载态：先用一张模糊海报占位，再叠进度条 */
+.main-tree-loader { overflow: hidden; }
+.loader-poster {
+  position: absolute;
+  inset: -8%;
+  background-image: url("../assets/og.jpg");
+  background-size: cover;
+  background-position: center;
+  filter: blur(18px) brightness(0.55) saturate(1.05);
+  transform: scale(1.08);
+  z-index: 0;
+}
+.main-tree-loader > *:not(.loader-poster) { position: relative; z-index: 1; }
+.loader-bar {
+  width: 148px;
+  height: 3px;
+  margin-top: 2px;
+  border-radius: 999px;
+  background: rgba(255, 236, 208, 0.16);
+  overflow: hidden;
+}
+.loader-bar > i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #b8843f, #ffd9a3);
+  transition: width 200ms ease;
+}
+
+/* 分享页：拖动提示（3.5s 或一碰屏幕就淡出） */
+.view-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 168px;
+  z-index: 13;
+  transform: translate(-50%, 6px);
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(18, 11, 8, 0.62);
+  border: 1px solid rgba(233, 192, 138, 0.26);
+  color: rgba(255, 240, 215, 0.9);
+  font-size: 12.5px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 320ms ease, transform 320ms ease;
+}
+.view-hint.is-in { opacity: 1; transform: translate(-50%, 0); }
+.stage.theme-paper .view-hint {
+  background: rgba(255, 250, 240, 0.82);
+  border-color: rgba(150, 108, 58, 0.3);
+  color: rgba(44, 29, 19, 0.82);
+}
+@media (max-width: 480px) { .view-hint { bottom: 200px; } }
+
+/* 分享页顶部：作者头像 + 打赏 + GitHub */
+.view-host { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.view-avatar {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 2px rgba(233, 192, 138, 0.5), 0 6px 16px rgba(0, 0, 0, 0.4);
+}
+.view-host-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.view-tree-name {
+  font-family: var(--serif, Georgia, serif);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink, #f8efdf);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 52vw;
+}
+.view-tip {
+  font-size: 11.5px;
+  color: rgba(233, 192, 138, 0.92);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(233, 192, 138, 0.35);
+  align-self: flex-start;
+  transition: color 150ms ease, border-color 150ms ease;
+}
+.view-tip:hover { color: #ffe0b0; border-bottom-color: rgba(255, 224, 176, 0.8); }
+
+.view-top-right { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.view-gh {
+  font-size: 11.5px;
+  color: rgba(248, 239, 223, 0.72);
+  text-decoration: none;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(233, 192, 138, 0.24);
+  background: rgba(20, 13, 9, 0.55);
+  transition: color 150ms ease, border-color 150ms ease;
+}
+.view-gh:hover { color: var(--ink, #f8efdf); border-color: rgba(233, 192, 138, 0.55); }
+
+.stage.theme-paper .view-tree-name { color: var(--paper-ink, #2c1d13); text-shadow: none; }
+.stage.theme-paper .view-gh { color: rgba(44, 29, 19, 0.7); background: rgba(255, 255, 255, 0.6); border-color: rgba(150, 108, 58, 0.28); }
+.stage.theme-paper .view-tip { color: #8a5a22; border-bottom-color: rgba(138, 90, 34, 0.4); }
+@media (max-width: 430px) {
+  .view-tree-name { font-size: 15px; max-width: 40vw; }
+  .view-avatar { width: 34px; height: 34px; }
+  .view-gh { padding: 3px 8px; font-size: 11px; }
+}

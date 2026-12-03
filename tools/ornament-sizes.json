@@ -1,0 +1,16 @@
+{
+    "nailong":  0.09,
+    "_note":  "每件挂饰的目标尺寸（最长边，单位 = 树高 1.0）。按造型调整。",
+    "hat":  0.1,
+    "kapibala":  0.09,
+    "holly":  0.06,
+    "mitten":  0.07,
+    "gift":  0.07,
+    "wreath":  0.09,
+    "poop":  0.07,
+    "jikuai":  0.09,
+    "nailong2":  0.09,
+    "candy":  0.13,
+    "bell":  0.07,
+    "laowu":  0.09
+}

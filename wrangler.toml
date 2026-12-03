@@ -1,0 +1,25 @@
+# TREE ME — API Worker（页面部署在 Cloudflare Pages）
+#
+# 接口：https://tree-me.l1530572519.workers.dev/api/*
+# 站点：https://tree-me.pages.dev
+#
+# 部署接口：npx wrangler deploy
+# 部署站点：npx wrangler pages deploy ../tree-me-dist --project-name tree-me
+
+name = "tree-me"
+main = "worker/index.js"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tree-me"
+database_id = "a4960162-cb89-4352-9fb8-0fd87f987f9b"
+
+[vars]
+# 分享链接里写的前台域名
+PUBLIC_ORIGIN = "https://tree-me.pages.dev"
+# 允许哪些页面调用接口（逗号分隔）
+ALLOWED_ORIGIN = "https://tree-me.pages.dev"
+
+[observability]
+enabled = true

@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>TREE ME · 种一棵自己</title>
+  <meta name="description" content="上传一张脸，种一棵自己的 3D 圣诞树。换脸、挂饰、舞蹈动作与圣诞贺卡。" />
+  <meta name="theme-color" content="#091511" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TREE ME" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="TREE ME · 种一棵自己" />
+  <meta property="og:description" content="上传一张脸，种一棵会跳舞的 3D 圣诞树：换脸、18 件挂饰、8 个动作，还能生成带二维码的贺卡分享给朋友。" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:site_name" content="TREE ME" />
+  <meta property="og:url" content="https://tree-me.pages.dev/" />
+  <meta property="og:image" content="https://tree-me.pages.dev/assets/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="TREE ME · 种一棵自己的圣诞树" />
+  <meta name="twitter:description" content="上传一张脸，种一棵会跳舞的 3D 圣诞树。" />
+  <meta name="twitter:image" content="https://tree-me.pages.dev/assets/og.jpg" />
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./assets/icon-180.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./css/style.css?v=92" />
+</head>
+<body>
+  <div class="page">
+    <div class="app" id="app">
+      <main class="stage theme-night" id="stage">
+        <div class="stage-bg" aria-hidden="true">
+          <div class="bg-aurora"></div>
+          <div class="stars"></div>
+          <div class="moon"></div>
+          <div class="room-bokeh"><span></span><span></span><span></span><span></span></div>
+          <div class="paper-grid"></div>
+          <div class="floor-glow"></div>
+          <div class="stage-grain"></div>
+        </div>
+        <canvas class="snow-canvas" id="snowCanvas" aria-hidden="true"></canvas>
+
+        <header class="topbar">
+          <button class="brand" id="identityBtn" type="button" title="点击修改树的名字" aria-label="修改树的名字">
+            <span class="brand-mark">
+          <img class="brand-face" id="brandFace" alt="" hidden />
+          <svg class="brand-star" id="brandStar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.6 6.1 6.6.5-5 4.3 1.5 6.5L12 16.6 6.3 20l1.5-6.5-5-4.3 6.6-.5z" fill="currentColor"/></svg>
+        </span>
+            <span class="brand-copy">
+              <span class="brand-name-row">
+                <span class="brand-name" id="treeNameText">MY TREE</span>
+                <svg class="brand-edit" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 14.8 16.4 4.1c.7-.7 1.8 0 1.5 1l-3.3 9.7z" fill="currentColor"/><rect x="3" y="14.3" width="12.4" height="3.4" rx="1.7" fill="var(--ink)"/><circle cx="19.1" cy="4.8" r="2.3" fill="var(--ink)"/></svg>
+              </span>
+            </span>
+          </button>
+
+          <div class="top-actions">
+            <button class="face-cta" id="faceBtn" type="button">
+              <svg class="face-cta-ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="7.4" cy="8.6" r="1.1" fill="currentColor"/><circle cx="12.6" cy="8.6" r="1.1" fill="currentColor"/><path d="M7.2 12.6c.8 1.1 1.7 1.6 2.8 1.6s2-.5 2.8-1.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <span>换脸</span>
+            </button>
+            <div class="action-group" role="group" aria-label="场景控制">
+              <button class="icon-btn" id="cardBtn" type="button" title="拍一张贺卡 (S)" aria-label="拍一张贺卡">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="6.6" width="17.6" height="13" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.4 6.6 9.6 4.4h4.8l1.2 2.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+              </button>
+              <button class="icon-btn" id="soundBtn" type="button" title="音效开关" aria-label="关闭音效" aria-pressed="true">
+                <svg class="icon-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.2L12 18V6L7.2 9.5H4Z" fill="currentColor"/><path d="M15.2 8.4a5 5 0 0 1 0 7.2M17.6 5.9a8.4 8.4 0 0 1 0 12.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                <svg class="icon-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.2L12 18V6L7.2 9.5H4Z" fill="currentColor"/><path d="m16 9 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              </button>
+              <button class="icon-btn" id="bgmBtn" type="button" title="背景音乐" aria-label="背景音乐" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6.4l8-1.6v10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="18" r="2.2" fill="currentColor"/><circle cx="15" cy="16.4" r="2.2" fill="currentColor"/></svg>
+              </button>
+              <button class="icon-btn" id="infoBtn" type="button" title="玩法说明" aria-label="玩法说明">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 10.5v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="7.7" r="1.1" fill="currentColor"/></svg>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <div class="tree-stage">
+          <div class="main-tree3d" id="mainTree3dWrap">
+            <canvas id="mainTree3d" aria-label="3D 圣诞树"></canvas>
+            <div class="main-tree-loader" id="mainTreeLoader">
+              <span class="tree3d-spinner"></span>
+              <b>正在装配圣诞树</b>
+              <small id="loaderText">骨架 / 动作 / 材质</small>
+              <div class="loader-bar"><i id="loaderFill"></i></div>
+            </div>
+            <button class="recenter-btn" id="recenterBtn" type="button" hidden>回到树前</button>
+            <div class="main-tree-hint" id="stageHint"></div>
+          </div>
+        </div>
+
+        <section class="dock" id="shelf" aria-label="装饰台">
+          <div class="dock-inner">
+            <div class="dock-bar">
+              <div class="dock-tabs" role="tablist" aria-label="装饰分类">
+                <button class="dock-tab is-active" data-tab="ornaments" role="tab" aria-selected="true">挂饰</button>
+                <button class="dock-tab" data-tab="actions" role="tab" aria-selected="false">动作</button>
+                <button class="dock-tab" data-tab="themes" role="tab" aria-selected="false">背景</button>
+              </div>
+              <div class="dock-tools" id="ornamentTools">
+                <button class="dock-mini" type="button" data-orn="random" title="随机挂一件">随机</button>
+                <button class="dock-mini" type="button" data-orn="undo" title="取下最后一件">撤销</button>
+                <button class="dock-mini dock-mini-danger" type="button" data-orn="clear" title="清空全部挂饰">清空</button>
+                <span class="ornament-count" id="ornamentCount">0/24</span>
+              </div>
+            </div>
+            <div class="dock-panels-wrap">
+              <button class="dock-arrow dock-arrow-prev" id="dockPrev" type="button" aria-label="向左翻">‹</button>
+              <div class="dock-panels">
+                <div class="dock-panel is-active" id="ornamentPanel" data-panel="ornaments"></div>
+                <div class="dock-panel" id="actionPanel" data-panel="actions" hidden></div>
+                <div class="dock-panel" id="themePanel" data-panel="themes" hidden></div>
+              </div>
+              <button class="dock-arrow dock-arrow-next" id="dockNext" type="button" aria-label="向右翻">›</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <div class="drag-ghost" id="dragGhost" hidden aria-hidden="true">
+        <img id="dragGhostImg" alt="" />
+        <span class="drag-ghost-label" id="dragGhostLabel"></span>
+      </div>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastIcon">✦</span><span id="toastText"></span></div>
+      <div class="spark-layer" id="sparkLayer" aria-hidden="true"></div>
+    </div>
+
+    <!-- Face import / crop -->
+    <div class="modal" id="faceModal" hidden>
+      <div class="modal-scrim" data-close="face"></div>
+      <div class="modal-card face-card" role="dialog" aria-modal="true" aria-labelledby="faceTitle">
+        <button class="modal-x" type="button" data-close="face" aria-label="关闭">×</button>
+        <h2 id="faceTitle">换一张脸</h2>
+        <p class="modal-copy">裁切和变形都在本地完成，不上传原图；只有你主动生成二维码贺卡时，才会保存这张裁好的小脸。</p>
+        <div class="crop-box is-empty" id="cropBox">
+          <canvas id="cropCanvas" width="360" height="360"></canvas>
+          <div class="crop-mask"></div>
+          <div class="crop-hint">拖动调整位置</div>
+          <div class="crop-empty" id="cropEmpty">
+            <span class="crop-empty-ic" aria-hidden="true">＋</span>
+            <b>点这里选一张正面照</b>
+            <small>只在本地处理，不会上传原图</small>
+          </div>
+        </div>
+        <div class="face-controls" id="faceControls" hidden>
+        <div class="zoom-row">
+          <span>缩放</span>
+          <input id="faceZoom" type="range" min="1" max="5" step="0.01" value="1" />
+        </div>
+        <div class="face-fx">
+          <div class="face-fx-head">
+            <span>要不要搞怪一点</span>
+            <small>可分别开关与调节强度</small>
+          </div>
+          <div class="fx-preview">
+            <canvas id="fxPreview" width="240" height="240"></canvas>
+            <span>实时预览</span>
+          </div>
+          <div class="fx-row">
+            <label class="fx-toggle"><input id="fxEyes" type="checkbox" /> 外星眼距</label>
+            <input id="fxEyesStrength" type="range" min="0" max="1" step="0.01" value="0.6" aria-label="外星眼距强度" />
+          </div>
+          <div class="fx-row">
+            <label class="fx-toggle"><input id="fxNose" type="checkbox" /> 大鼻子</label>
+            <input id="fxNoseStrength" type="range" min="0" max="1" step="0.01" value="0.42" aria-label="大鼻子强度" />
+          </div>
+          <div class="fx-row">
+            <label class="fx-toggle"><input id="fxLips" type="checkbox" /> 香肠嘴</label>
+            <input id="fxLipsStrength" type="range" min="0" max="1" step="0.01" value="0.58" aria-label="香肠嘴强度" />
+          </div>
+        </div>
+        </div>
+        <div class="modal-actions">
+          <button class="ghost-btn" id="faceChooseBtn" type="button">从相册选照片</button>
+          <button class="primary-btn" id="faceUseBtn" type="button" disabled>用这张脸</button>
+        </div>
+        <div class="face-foot">
+          <button class="text-link" id="faceResetBtn" type="button" hidden>恢复默认小树脸</button>
+          <p class="fine-print">建议选正面、光线均匀的照片。</p>
+        </div>
+        <input id="faceFile" type="file" accept="image/*" hidden />
+      </div>
+    </div>
+
+    <!-- Identity -->
+    <div class="modal" id="identityModal" hidden>
+      <div class="modal-scrim" data-close="identity"></div>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="identityTitle">
+        <button class="modal-x" type="button" data-close="identity" aria-label="关闭">×</button>
+        <h2 id="identityTitle">给树起个名字</h2>
+        <label class="field-label" for="nameInput">最多 10 个字</label>
+        <input class="text-input" id="nameInput" type="text" maxlength="10" placeholder="MY TREE" autocomplete="off" />
+        <button class="primary-btn full-btn" id="identitySave" type="button">保存</button>
+      </div>
+    </div>
+
+    <!-- Postcard -->
+    <div class="modal" id="cardModal" hidden>
+      <div class="modal-scrim" data-close="card"></div>
+      <div class="modal-card card-modal" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
+        <button class="modal-x" type="button" data-close="card" aria-label="关闭">×</button>
+        <h2 id="cardTitle">圣诞贺卡</h2>
+        <p class="modal-copy">已定格当下画面，可直接保存或分享给朋友。</p>
+        <img id="cardPreview" class="card-preview" alt="贺卡预览" />
+        <p class="card-spec" id="cardSpec"></p>
+        <p class="card-hint">不满意可以退出去重新拍</p>
+        <p class="card-hint card-hint-touch" id="cardSaveHint" hidden>长按上面的图片 → 保存到相册</p>
+
+        <div class="card-actions-wrap">
+          <span class="field-label">这一张用什么动作 <em id="cardActionHint">选好之后，扫码时树会跳这个动作</em></span>
+          <div class="card-actions-row">
+            <button class="card-arrow" id="cardArrowPrev" type="button" aria-label="上一批动作">‹</button>
+            <div class="card-actions" id="cardActions" role="group" aria-label="选择动作"></div>
+            <button class="card-arrow" id="cardArrowNext" type="button" aria-label="下一批动作">›</button>
+          </div>
+          <button class="card-reshoot" id="cardReshoot" type="button" hidden>把照片也换成这个姿势</button>
+        </div>
+
+        <label class="blessing-field" for="blessingInput">
+          <span class="field-label">写一句寄语 <em>可选，最多 50 字</em></span>
+          <input class="text-input" id="blessingInput" type="text" maxlength="50"
+                 placeholder="比如：今年也要开开心心" autocomplete="off" />
+          <span class="blessing-count" id="blessingCount">0/50</span>
+        </label>
+
+        <div class="modal-actions card-actions-main">
+          <button class="modal-btn primary" id="cardShare" type="button">生成二维码贺卡</button>
+          <button class="info-dot" id="shareInfoBtn" type="button"
+                  aria-expanded="false" aria-label="生成二维码贺卡会做什么">i</button>
+        </div>
+        <div class="modal-actions card-actions-sub" id="cardSubActions">
+          <button class="modal-btn" id="cardDownload" type="button">只保存无二维码静图</button>
+        </div>
+
+        <p class="share-error" id="shareError" hidden role="alert"></p>
+
+        <div class="share-info" id="shareInfo" hidden>
+          <p>点「生成二维码贺卡」会发生三件事：</p>
+          <ol>
+            <li>把这棵树存到服务器，生成一个专属链接；</li>
+            <li>用你的照片、寄语和二维码，重新生成一张分享图；</li>
+            <li>朋友扫码或点链接，就能看到你这棵树 —— 只能拖动欣赏，改不了。</li>
+          </ol>
+        </div>
+
+        <div class="share-result" id="shareResult" hidden>
+          <input class="share-url" id="shareUrl" type="text" readonly aria-label="分享链接" />
+          <button class="modal-btn" id="shareCopy" type="button">复制链接</button>
+        </div>
+
+        <button class="text-link" id="cardRetake" type="button">返回继续调整角度或挂饰</button>
+      </div>
+    </div>
+
+    <!-- Intro / how to play (first visit + info button) -->
+    <div class="modal" id="infoModal" hidden>
+      <div class="modal-scrim" data-close="info"></div>
+      <div class="modal-card intro-card" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+        <button class="modal-x" type="button" data-close="info" aria-label="关闭">×</button>
+        <span class="intro-badge" id="introBadge">第一次来？</span>
+        <h2 id="infoTitle">这棵树，等你来装扮</h2>
+        <p class="modal-copy">三步做完，就能生成一张带二维码的圣诞贺卡发给朋友。</p>
+        <ul class="intro-steps intro-steps-short">
+          <li>
+            <span class="intro-ic" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="9.4" cy="10.4" r="1.15" fill="currentColor"/><circle cx="14.6" cy="10.4" r="1.15" fill="currentColor"/><path d="M9.2 14.4c.8 1.1 1.7 1.6 2.8 1.6s2-.5 2.8-1.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </span>
+            <div><b>换成你的脸</b><p>点右上角红色笑脸；点左上角树名可以改名字</p></div>
+          </li>
+          <li>
+            <span class="intro-ic" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 3.4v3.2M12 17.4v3.2M4.6 12h3.2M16.2 12h3.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+            </span>
+            <div><b>把挂饰拖到树上</b><p>白色小点就是落点</p></div>
+          </li>
+          <li>
+            <span class="intro-ic" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="3.4" y="6.6" width="17.2" height="12.4" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12.8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+            </span>
+            <div><b>点相机生成贺卡</b><p>带二维码，朋友扫码就能看</p></div>
+          </li>
+        </ul>
+        <div class="intro-foot">
+          <span id="introFootHint">转树 · 双指缩放 · 双击复位</span>
+        </div>
+        <div class="modal-actions">
+          <button class="ghost-btn" type="button" id="introLater">先自己逛逛</button>
+          <button class="primary-btn" type="button" id="introFace">先换一张脸</button>
+        </div>
+      </div>
+    </div>
+
+    <noscript><div class="noscript-note">这棵树需要 JavaScript，请开启后再访问。</div></noscript>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./js/vendor/three.module.js",
+        "three/addons/": "./js/vendor/addons/"
+      }
+    }
+  </script>
+  <script type="module" src="./js/tree3d-main.js?v=150"></script>
+
+  <script src="./js/config.js"></script>
+  <script src="./js/qrcode.js"></script>
+  <script defer src="./js/catalog.js?v=10"></script>
+  <script defer src="./js/sound.js?v=10"></script>
+  <script defer src="./js/face.js?v=19"></script>
+  <script defer src="./js/app-main.js?v=89"></script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+{
+  "tris_target": 400,
+  "size": 0.08,
+  "max_tex": 512,
+  "files": [
+    {
+      "src": "tripo_convert_8c555e3b-fadd-48dc-821d-682dedf6d627.glb",
+      "seconds": 29.7,
+      "materials_dropped_channels": 27,
+      "images_downscaled": 9,
+      "pieces": [
+        {
+          "object": "tripo_part_0",
+          "tris_raw": 492136,
+          "tris": 398,
+          "passes": 5,
+          "out": "D:\\ds_workspace\\tree-me\\assets\\ornaments\\tripo_conv__tripo_part_0.glb",
+          "bytes": 62892
+        },
+        {
+          "object": "tripo_part_1",
+          "tris_raw": 374156,
+          "tris": 400,
+          "passes": 5,
+          "out": "D:\\ds_workspace\\tree-me\\assets\\ornaments\\tripo_conv__tripo_part_1.glb",
+          "bytes": 67728
+        },
+        {
+          "object": "tripo_part_2",
+          "tris_raw": 221724,
+          "tris": 400,
+          "passes": 4,
+          "out": "D:\\ds_workspace\\tree-me\\assets\\ornaments\\tripo_conv__tripo_part_2.glb",
+          "bytes": 54896
+        },
+        {
+          "object": "tripo_part_3",
+          "tris_raw": 197384,
+          "tris": 398,
+          "passes": 4,
+          "out": "D:\\ds_workspace\\tree-me\\assets\\ornaments\\tripo_conv__tripo_part_3.glb",
+          "bytes": 89628
+        },
+        {
+          "object": "tripo_part_4",
+          "tris_raw": 158130,
+          "tris": 400,
+          "passes": 4,
+          "out": "D:\\ds_workspace\\tree-me\\assets\\ornaments\\tripo_conv__tripo_part_4.glb",
+          "bytes": 87156
+        },
+        {
+          "object": "tripo_part_5",
+          "tris_raw": 196942,
+          "tris": 400,
+          "passes": 4,
+          "out": "D:\\ds_workspace\\tree-me\\assets\\ornaments\\tripo_conv__tripo_part_5.glb",
+          "bytes": 93440
+        },
+        {
+          "object": "tripo_part_6",
+          "tris_raw": 118504,
+          "tris": 400,
+          "passes": 4,
+          "out": "D:\\ds_workspace\\tree-me\\assets\\ornaments\\tripo_conv__tripo_part_6.glb",
+          "bytes": 93360
+        },
+        {
+          "object": "tripo_part_7",
+          "tris_raw": 116726,
+          "tris": 400,
+          "passes": 4,
+          "out": "D:\\ds_workspace\\tree-me\\assets\\ornaments\\tripo_conv__tripo_part_7.glb",
+          "bytes": 82172
+        },
+        {
+          "object": "tripo_part_8",
+          "tris_raw": 103226,
+          "tris": 400,
+          "passes": 4,
+          "out": "D:\\ds_workspace\\tree-me\\assets\\ornaments\\tripo_conv__tripo_part_8.glb",
+          "bytes": 118056
+        }
+      ]
+    }
+  ]
+}

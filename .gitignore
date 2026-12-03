@@ -1,0 +1,28 @@
+# 依赖与产物
+node_modules/
+.wrangler/
+package-lock.json
+npm-debug.log*
+
+# 本地测试数据 / 本地服务产生的树快照
+data/
+*.log
+
+# 本地预览截图与浏览器测试配置（体积大、无复用价值）
+preview/
+preview/edge-*
+
+# 建模中间产物与备份（不进仓库）
+tools/_test/
+tools/backup/
+assets/_ornament-variants/
+assets/xmastree-processed.glb
+assets/goodvertree-starfix.glb
+assets/ornaments/_shrink-report.json
+assets/ornaments/ornament-sizes.json
+
+# 打包与临时文件
+*.zip
+*.tmp
+.DS_Store
+Thumbs.db
