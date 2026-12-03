@@ -3,31 +3,31 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>TREE ME · 种一棵自己</title>
+  <title>BE TREE MY FRIEND</title>
   <meta name="description" content="上传一张脸，种一棵自己的 3D 圣诞树。换脸、挂饰、舞蹈动作与圣诞贺卡。" />
   <meta name="theme-color" content="#091511" />
   <meta name="color-scheme" content="dark" />
   <meta name="format-detection" content="telephone=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="TREE ME" />
+  <meta name="apple-mobile-web-app-title" content="BE TREE MY FRIEND" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="TREE ME · 种一棵自己" />
-  <meta property="og:description" content="上传一张脸，种一棵会跳舞的 3D 圣诞树：换脸、18 件挂饰、8 个动作，还能生成带二维码的贺卡分享给朋友。" />
+  <meta property="og:title" content="BE TREE MY FRIEND" />
+  <meta property="og:description" content="上传一张脸，种一棵会跳舞的 3D 圣诞树：换脸、13 件挂饰（含隐藏彩蛋）、8 个动作，还能生成带二维码的贺卡分享给朋友。" />
   <meta property="og:locale" content="zh_CN" />
-  <meta property="og:site_name" content="TREE ME" />
+  <meta property="og:site_name" content="BE TREE MY FRIEND" />
   <meta property="og:url" content="https://tree-me.pages.dev/" />
   <meta property="og:image" content="https://tree-me.pages.dev/assets/og.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="TREE ME · 种一棵自己的圣诞树" />
+  <meta name="twitter:title" content="BE TREE MY FRIEND" />
   <meta name="twitter:description" content="上传一张脸，种一棵会跳舞的 3D 圣诞树。" />
   <meta name="twitter:image" content="https://tree-me.pages.dev/assets/og.jpg" />
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./assets/icon-180.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="./css/style.css?v=92" />
+  <link rel="stylesheet" href="./css/style.css?v=125" />
 </head>
 <body>
   <div class="page">
@@ -45,10 +45,11 @@
         <canvas class="snow-canvas" id="snowCanvas" aria-hidden="true"></canvas>
 
         <header class="topbar">
+          <div class="brand-wrap">
           <button class="brand" id="identityBtn" type="button" title="点击修改树的名字" aria-label="修改树的名字">
             <span class="brand-mark">
           <img class="brand-face" id="brandFace" alt="" hidden />
-          <svg class="brand-star" id="brandStar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.6 6.1 6.6.5-5 4.3 1.5 6.5L12 16.6 6.3 20l1.5-6.5-5-4.3 6.6-.5z" fill="currentColor"/></svg>
+          <svg class="brand-star" id="brandStar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.9 8.1 8.6h7.8L12 2.9Z" fill="currentColor"/><path d="M12 6.9 6.7 12.9h10.6L12 6.9Z" fill="currentColor"/><path d="M12 11.1 5.3 17.5h13.4L12 11.1Z" fill="currentColor"/><rect x="10.7" y="17.4" width="2.6" height="3.2" rx="0.9" fill="currentColor"/></svg>
         </span>
             <span class="brand-copy">
               <span class="brand-name-row">
@@ -57,7 +58,9 @@
               </span>
             </span>
           </button>
+          </div>
 
+          <div class="top-right">
           <div class="top-actions">
             <button class="face-cta" id="faceBtn" type="button">
               <svg class="face-cta-ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="7.4" cy="8.6" r="1.1" fill="currentColor"/><circle cx="12.6" cy="8.6" r="1.1" fill="currentColor"/><path d="M7.2 12.6c.8 1.1 1.7 1.6 2.8 1.6s2-.5 2.8-1.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
@@ -79,6 +82,20 @@
               </button>
             </div>
           </div>
+            <div class="brand-meta" id="brandLinks">
+            <a class="brand-meta-row" id="edTipLinkTop" href="#" target="_blank" rel="noopener noreferrer">
+            <img class="brand-meta-ic" id="brandAuthorAvatar" src="./assets/author.jpg" alt="" />
+            <span class="brand-meta-text">打赏作者</span>
+            </a>
+            <span class="brand-meta-sep" aria-hidden="true"></span>
+            <a class="brand-meta-row" id="edGithubLinkTop" href="#" target="_blank" rel="noopener noreferrer">
+            <span class="brand-meta-ic brand-meta-gh">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+            </span>
+            <span class="brand-meta-text">GitHub</span>
+            </a>
+            </div>
+          </div>
         </header>
 
         <div class="tree-stage">
@@ -87,7 +104,7 @@
             <div class="main-tree-loader" id="mainTreeLoader">
               <span class="tree3d-spinner"></span>
               <b>正在装配圣诞树</b>
-              <small id="loaderText">骨架 / 动作 / 材质</small>
+              <small id="loaderText">加载中…</small>
               <div class="loader-bar"><i id="loaderFill"></i></div>
             </div>
             <button class="recenter-btn" id="recenterBtn" type="button" hidden>回到树前</button>
@@ -102,6 +119,7 @@
                 <button class="dock-tab is-active" data-tab="ornaments" role="tab" aria-selected="true">挂饰</button>
                 <button class="dock-tab" data-tab="actions" role="tab" aria-selected="false">动作</button>
                 <button class="dock-tab" data-tab="themes" role="tab" aria-selected="false">背景</button>
+                <button class="dock-tab dock-tab-galaxy" data-tab="galaxy" role="tab" aria-selected="false" id="galaxyTab" hidden>银河战舰成员</button>
               </div>
               <div class="dock-tools" id="ornamentTools">
                 <button class="dock-mini" type="button" data-orn="random" title="随机挂一件">随机</button>
@@ -116,6 +134,7 @@
                 <div class="dock-panel is-active" id="ornamentPanel" data-panel="ornaments"></div>
                 <div class="dock-panel" id="actionPanel" data-panel="actions" hidden></div>
                 <div class="dock-panel" id="themePanel" data-panel="themes" hidden></div>
+                <div class="dock-panel" id="galaxyPanel" data-panel="galaxy" hidden></div>
               </div>
               <button class="dock-arrow dock-arrow-next" id="dockNext" type="button" aria-label="向右翻">›</button>
             </div>
@@ -138,7 +157,7 @@
       <div class="modal-card face-card" role="dialog" aria-modal="true" aria-labelledby="faceTitle">
         <button class="modal-x" type="button" data-close="face" aria-label="关闭">×</button>
         <h2 id="faceTitle">换一张脸</h2>
-        <p class="modal-copy">裁切和变形都在本地完成，不上传原图；只有你主动生成二维码贺卡时，才会保存这张裁好的小脸。</p>
+        <p class="modal-copy">原图不会上传，只有生成分享码时才会存裁好的小脸</p>
         <div class="crop-box is-empty" id="cropBox">
           <canvas id="cropCanvas" width="360" height="360"></canvas>
           <div class="crop-mask"></div>
@@ -207,7 +226,7 @@
       <div class="modal-card card-modal" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
         <button class="modal-x" type="button" data-close="card" aria-label="关闭">×</button>
         <h2 id="cardTitle">圣诞贺卡</h2>
-        <p class="modal-copy">已定格当下画面，可直接保存或分享给朋友。</p>
+        <p class="modal-copy">拍好了，可以写句话再发给朋友</p>
         <img id="cardPreview" class="card-preview" alt="贺卡预览" />
         <p class="card-spec" id="cardSpec"></p>
         <p class="card-hint">不满意可以退出去重新拍</p>
@@ -242,12 +261,7 @@
         <p class="share-error" id="shareError" hidden role="alert"></p>
 
         <div class="share-info" id="shareInfo" hidden>
-          <p>点「生成二维码贺卡」会发生三件事：</p>
-          <ol>
-            <li>把这棵树存到服务器，生成一个专属链接；</li>
-            <li>用你的照片、寄语和二维码，重新生成一张分享图；</li>
-            <li>朋友扫码或点链接，就能看到你这棵树 —— 只能拖动欣赏，改不了。</li>
-          </ol>
+          <p>会生成一张带二维码的图。朋友扫码能 360° 看你的树，但动不了你的挂饰。</p>
         </div>
 
         <div class="share-result" id="shareResult" hidden>
@@ -265,34 +279,44 @@
       <div class="modal-card intro-card" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
         <button class="modal-x" type="button" data-close="info" aria-label="关闭">×</button>
         <span class="intro-badge" id="introBadge">第一次来？</span>
-        <h2 id="infoTitle">这棵树，等你来装扮</h2>
-        <p class="modal-copy">三步做完，就能生成一张带二维码的圣诞贺卡发给朋友。</p>
+        <h2 id="infoTitle">弄一棵你的圣诞树</h2>
+        <p class="modal-copy">换脸、挂东西、发给朋友，一分钟搞定</p>
         <ul class="intro-steps intro-steps-short">
           <li>
             <span class="intro-ic" aria-hidden="true">
               <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="9.4" cy="10.4" r="1.15" fill="currentColor"/><circle cx="14.6" cy="10.4" r="1.15" fill="currentColor"/><path d="M9.2 14.4c.8 1.1 1.7 1.6 2.8 1.6s2-.5 2.8-1.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
             </span>
-            <div><b>换成你的脸</b><p>点右上角红色笑脸；点左上角树名可以改名字</p></div>
+            <div><b>换成你的脸</b><p>点右上角红色笑脸；点左上角树名能改名字</p></div>
           </li>
           <li>
             <span class="intro-ic" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M12 3.4v3.2M12 17.4v3.2M4.6 12h3.2M16.2 12h3.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
             </span>
-            <div><b>把挂饰拖到树上</b><p>白色小点就是落点</p></div>
+            <div><b>把挂饰拖到树上</b><p>白点是落点</p></div>
           </li>
           <li>
             <span class="intro-ic" aria-hidden="true">
               <svg viewBox="0 0 24 24"><rect x="3.4" y="6.6" width="17.2" height="12.4" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12.8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
             </span>
-            <div><b>点相机生成贺卡</b><p>带二维码，朋友扫码就能看</p></div>
+            <div><b>点相机生成贺卡</b><p>带二维码，扫码就能看</p></div>
           </li>
         </ul>
         <div class="intro-foot">
           <span id="introFootHint">转树 · 双指缩放 · 双击复位</span>
         </div>
         <div class="modal-actions">
-          <button class="ghost-btn" type="button" id="introLater">先自己逛逛</button>
+          <button class="ghost-btn" type="button" id="introLater">先看看</button>
           <button class="primary-btn" type="button" id="introFace">先换一张脸</button>
+        </div>
+        <div class="author-links" id="authorLinks">
+          <a class="author-link" id="edTipLink" href="#" target="_blank" rel="noopener noreferrer">为作者打赏</a>
+          <span class="author-links-dot" aria-hidden="true">·</span>
+          <a class="author-link author-link-gh" id="edGithubLink" href="#" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+            GitHub
+          </a>
+          <span class="author-links-dot" aria-hidden="true">·</span>
+          <span class="author-links-name">我是DJ哇咔咔</span>
         </div>
       </div>
     </div>
@@ -308,13 +332,13 @@
       }
     }
   </script>
-  <script type="module" src="./js/tree3d-main.js?v=150"></script>
+  <script type="module" src="./js/tree3d-main.js?v=175"></script>
 
-  <script src="./js/config.js?v=3"></script>
+  <script src="./js/config.js?v=27"></script>
   <script src="./js/qrcode.js"></script>
-  <script defer src="./js/catalog.js?v=10"></script>
-  <script defer src="./js/sound.js?v=10"></script>
-  <script defer src="./js/face.js?v=19"></script>
-  <script defer src="./js/app-main.js?v=89"></script>
+  <script defer src="./js/catalog.js?v=34"></script>
+  <script defer src="./js/sound.js?v=34"></script>
+  <script defer src="./js/face.js?v=43"></script>
+  <script defer src="./js/app-main.js?v=117"></script>
 </body>
 </html>

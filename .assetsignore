@@ -19,3 +19,5 @@ assets/ornaments/_shrink-report.json
 assets/ornaments/ornament-sizes.json
 assets/xmastree-processed.glb
 assets/goodvertree-starfix.glb
+# README 用的截图，不发布到线上静态目录
+docs/**

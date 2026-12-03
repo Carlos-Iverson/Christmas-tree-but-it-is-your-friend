@@ -143,7 +143,7 @@ function cleanSnapshot(body) {
   let name = clean(body.name, 20);
   if (hasSpam(name)) name = name.replace(/(https?:\/\/\S+|www\.\S+|\S+@\S+|\.com\b)/gi, '').trim();
   if (!name) name = 'MY TREE';
-  const theme = ['night', 'room', 'paper'].includes(body.theme) ? body.theme : 'night';
+  const theme = ['night', 'room', 'paper', 'galaxy'].includes(body.theme) ? body.theme : 'night';
   let blessing = clean(body.blessing, 50);
   if (hasSpam(blessing)) blessing = blessing.replace(/(https?:\/\/\S+|www\.\S+)/gi, '').trim();
   const action = clean(body.action, 20) || 'greeting';
@@ -164,7 +164,7 @@ function cleanSnapshot(body) {
     const a = num(body.view.azimuth), pl = num(body.view.polar), d = num(body.view.distance);
     const tv = Array.isArray(body.view.target) && body.view.target.length === 3 ? body.view.target.map((n) => +num(n).toFixed(3)) : null;
     if ([a, pl, d].every(Number.isFinite) && tv) {
-      view = { azimuth: +clamp(a, -6.2832, 6.2832).toFixed(4), polar: +clamp(pl, 0.15, Math.PI - 0.15).toFixed(4), distance: +clamp(d, 0.8, 8).toFixed(4), target: tv };
+      view = { azimuth: +clamp(a, -6.2832, 6.2832).toFixed(4), polar: +clamp(pl, 0.15, Math.PI - 0.15).toFixed(4), distance: +clamp(d, 0.8, 8).toFixed(4), target: tv, spin: +clamp(num(body.view.spin), -12.566, 12.566).toFixed(4) };
     }
   }
 

@@ -129,7 +129,7 @@ function cleanSnapshot(body) {
   if (hasSpam(name)) name = name.replace(/(https?:\/\/\S+|www\.\S+|\S+@\S+|\.com\b)/gi, '').trim();
   if (!name) name = 'MY TREE';
 
-  const theme = ['night', 'room', 'paper'].includes(body.theme) ? body.theme : 'night';
+  const theme = ['night', 'room', 'paper', 'galaxy'].includes(body.theme) ? body.theme : 'night';
   // 寄语：最多 50 字，去掉链接和联系方式
   let blessing = clean(body.blessing, 50);
   if (hasSpam(blessing)) blessing = blessing.replace(/(https?:\/\/\S+|www\.\S+)/gi, '').trim();
@@ -159,6 +159,8 @@ function cleanSnapshot(body) {
         polar: +clamp(pl, 0.15, Math.PI - 0.15).toFixed(4),
         distance: +clamp(d, 0.8, 8).toFixed(4),
         target: tv,
+        // 模型自身转角：单指转的是树，不存就会在分享页看到背面
+        spin: +clamp(num(body.view.spin), -Math.PI * 4, Math.PI * 4).toFixed(4),
       };
     }
   }
@@ -184,10 +186,19 @@ function newId() {
   return id;
 }
 
-const clientIp = (req) => req.headers.get('x-client-ip')          // Pages Function 代理时传的真实 IP
-  || req.headers.get('CF-Connecting-IP')
-  || req.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
-  || 'unknown';
+// 只有 Pages Function（带共享令牌）转发的 X-Client-IP 才可信。
+// 否则任何人伪造这个头就能绕开「每 IP 每小时 N 次」的配额。
+const clientIp = (req, env) => {
+  const token = env && env.PROXY_TOKEN;
+  const proxy = req.headers.get('x-tree-proxy') || '';
+  if (token && proxy === token) {
+    const forwarded = req.headers.get('x-client-ip');
+    if (forwarded) return forwarded;
+  }
+  return req.headers.get('CF-Connecting-IP')
+    || req.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
+    || 'unknown';
+};
 
 /* ------------------------------------------------------------------ routes */
 
@@ -225,7 +236,7 @@ async function createTree(request, env) {
   if (dup) return json({ id: dup.id, url: viewUrl(origin, dup.id), reused: true });
 
   // 配额
-  const ipHash = (await sha1Hex(clientIp(request))).slice(0, 16);
+  const ipHash = (await sha1Hex(clientIp(request, env))).slice(0, 16);
   const dayAgo = Date.now() - 86400000;
   const hourAgo = Date.now() - 3600000;
   const row = await env.DB.prepare(
@@ -257,11 +268,9 @@ async function readTree(id, env, ctx) {
     const row = await env.DB.prepare('SELECT data FROM trees WHERE id = ?').bind(id).first();
     if (!row) return json({ error: 'not found' }, 404);
     const snap = JSON.parse(row.data);
+    // 不再把浏览量写回 D1：免费额度 10 万行/天，转发高峰会把「新建树」的写入挤掉。
+    // 访问量看 Cloudflare Web Analytics 即可。
     snap.views = (snap.views || 0) + 1;
-    // 浏览量异步回写：必须挂到 ctx.waitUntil，否则响应返回后 isolate 被回收，计数会丢
-    const write = env.DB.prepare('UPDATE trees SET data = ? WHERE id = ?')
-      .bind(JSON.stringify(snap), id).run().catch(() => {});
-    if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(write);
     return new Response(JSON.stringify(snap), {
       headers: {
         'Content-Type': 'application/json; charset=utf-8',

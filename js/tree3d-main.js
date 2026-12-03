@@ -424,6 +424,8 @@ function init() {
       polar: +controls.getPolarAngle().toFixed(4),
       distance: +camera.position.distanceTo(t).toFixed(4),
       target: [+t.x.toFixed(3), +t.y.toFixed(3), +t.z.toFixed(3)],
+      // 模型自身转角：单指转动的是树，不是相机，必须一起存
+      spin: +spin.toFixed(4),
     };
   }
 
@@ -443,6 +445,23 @@ function init() {
     );
     camera.lookAt(controls.target);
     controls.update();
+    // 恢复模型转角（分享页要看到和作者同一面）
+    if (Number.isFinite(v.spin)) {
+      spin = v.spin;
+      spinVel = 0;
+      if (model) model.rotation.y = modelBaseSpin + spin;
+      updateBgShift(spin);
+    }
+  }
+
+  function getSpin() { return spin; }
+
+  function setSpin(v) {
+    if (!Number.isFinite(v)) return;
+    spin = v;
+    spinVel = 0;
+    if (model) model.rotation.y = modelBaseSpin + spin;
+    updateBgShift(spin);
   }
 
   // 树被转到/推离画面中心时，给一个「回到树前」的入口
@@ -630,6 +649,12 @@ function init() {
         }
       });
 
+      // 骨骼表必须在 loaded=true 之前就填好：
+      // 分享页拿到 api.ready 就立刻 add()，而 buildAnchorPool 要等 501KB 的 SDF 下完，
+      // 中间这段空窗期 resolveAnchor 会因为 boneMap 为空返回 null，挂饰被静默丢弃。
+      model.updateMatrixWorld(true);
+      model.traverse((o) => { if (o.isBone) boneMap[o.name] = o; });
+
       applyFace(window.__treeFaceData || '');
       const qAct = new URLSearchParams(location.search).get('act');
       playAction(ACTION_NAMES[qAct] ? qAct : (window.__treeAction || activeAction), true);
@@ -642,6 +667,7 @@ function init() {
       // 只读页同样需要碰撞体：没有 SDF 时挂饰的软绳会甩进树里（穿模）
       loadSdfBands().then(() => {
         buildAnchorPool();
+        window.__tree3dReady = true;   // 先置位再派发：避免监听方漏接后白等 9 秒
         window.dispatchEvent(new CustomEvent('tree3d:ready'));
       });
       // 只有用到第二套动作时才去拉 773KB 的 actions.glb
@@ -1386,10 +1412,28 @@ function init() {
     return minClear;
   }
 
+  // 点一下加挂饰时，优先选「朝向镜头」那一面的锚点，
+  // 否则会挂到树背面，用户以为没挂上。
+  function anchorFacesCamera(a) {
+    if (!a || !camera || !model) return false;
+    const w = evalAnchorWorld(a, TMP_V4);
+    const axis = TMP_V3.set(0, w.y, 0);
+    const radial = w.clone().sub(axis);
+    const toCam = camera.position.clone().sub(axis);
+    radial.y = 0;
+    toCam.y = 0;
+    if (radial.lengthSq() < 1e-8 || toCam.lengthSq() < 1e-8) return false;
+    return radial.normalize().dot(toCam.normalize()) > 0.25;
+  }
+
   function nextAnchor() {
+    let fallback = null;
     for (const a of anchorPool) {
-      if (!a.used) { a.used = true; return a; }
+      if (a.used) continue;
+      if (anchorFacesCamera(a)) { a.used = true; return a; }
+      if (!fallback) fallback = a;
     }
+    if (fallback) { fallback.used = true; return fallback; }
     const bones = Object.keys(boneMap);
     if (!bones.length) return null;
     const name = boneMap.Spine01 ? 'Spine01' : bones[0];
@@ -1504,8 +1548,24 @@ function init() {
     };
   }
 
+  let anchorsReady = null;
+  function waitAnchors(maxMs = 8000) {
+    if (anchorPool.length) return Promise.resolve(true);
+    if (!anchorsReady) {
+      anchorsReady = new Promise((resolve) => {
+        let done = false;
+        const finish = () => { if (done) return; done = true; resolve(true); };
+        window.addEventListener('tree3d:ready', finish, { once: true });
+        setTimeout(finish, maxMs);
+      });
+    }
+    return anchorsReady;
+  }
+
   async function addOrnament(id, preset) {
     if (!loaded || !model) return null;
+    // 随机位置需要锚点池；分享页带 preset 时不依赖它
+    if (!preset) await waitAnchors();
     if (ornInstances.length >= ORN_MAX) return null;
     let proto;
     try {
@@ -2281,6 +2341,8 @@ function init() {
     getView,
     treeNdc,
     setView,
+    getSpin,
+    setSpin,
     playAction,
     setSubsteps,
     setDragLift,

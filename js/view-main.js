@@ -11,9 +11,6 @@ const id = (params.get('id') || '').trim();
 
 const stage = document.getElementById('stage');
 const ownerName = document.getElementById('ownerName');
-const badge = document.getElementById('viewBadge');
-const authorLink = document.getElementById('authorLink');
-const authorName = document.getElementById('authorName');
 const makeOne = document.getElementById('makeOne');
 const errBox = document.getElementById('viewError');
 const errTitle = document.getElementById('errTitle');
@@ -26,6 +23,7 @@ const API = (CFG.shareApi || '').replace(/\/+$/, '');
 const THEME_PHOTO = {
   night: './assets/backgrounds/night.jpg',
   room: './assets/backgrounds/room.jpg',
+  galaxy: './assets/backgrounds/galaxy.jpg',
   paper: '',
 };
 
@@ -37,7 +35,7 @@ function fail(title, text) {
 }
 
 function applyTheme(theme) {
-  const t = ['night', 'room', 'paper'].includes(theme) ? theme : 'night';
+  const t = ['night', 'room', 'paper', 'galaxy'].includes(theme) ? theme : 'night';
   stage.className = `stage theme-${t}`;
   const photo = THEME_PHOTO[t];
   if (photo) {
@@ -50,7 +48,7 @@ function applyTheme(theme) {
 }
 
 function showAuthor(snap) {
-  const a = { ...(CFG.author || {}), ...((snap && snap.author) || {}) };
+  const a = { ...(CFG.author || {}) };   // 站长名片以站点配置为准，不被快照覆盖
 
   // 左上角：作者头像
   const avatar = document.getElementById('viewAvatar');
@@ -85,14 +83,18 @@ function showAuthor(snap) {
     gh.href = a.github;
     gh.hidden = false;
   }
-  ownerName.textContent = `${snap.name || 'MY TREE'}`;
-
-  const blessEl = document.getElementById('viewBlessing');
-  if (blessEl) {
-    const text = (snap.blessing || '').trim();
-    blessEl.textContent = text ? `「${text}」` : '';
-    blessEl.hidden = !text;
+  // 左上角是站长/作者名（不是树名）；树名单独显示在树的正上方
+  const authorCfg = (window.TREE_ME_CONFIG && window.TREE_ME_CONFIG.author) || {};
+  ownerName.textContent = authorCfg.name || 'TREE ME';
+  const treeTitle = document.getElementById('viewTreeName');
+  if (treeTitle) {
+    const nm = String(snap.name || '').trim();
+    if (nm) {
+      treeTitle.textContent = nm;
+      treeTitle.hidden = false;
+    }
   }
+
 }
 
 async function main() {
@@ -103,7 +105,7 @@ async function main() {
     const base = API || '';
     const res = await fetch(`${base}/api/trees/${encodeURIComponent(id)}`, { cache: 'no-store' });
     if (res.status === 404) return fail('这棵树不在了', '链接可能过期了，或者复制时少了几位。');
-    if (!res.ok) return fail('树暂时打不开', '服务器打了个喷嚏，过一会儿再试试。');
+    if (!res.ok) return fail('树暂时打不开', '刚才没连上，刷新试试');
     snap = await res.json();
   } catch (_) {
     return fail('连不上服务器', '检查一下网络，或者稍后再来。');
@@ -112,7 +114,7 @@ async function main() {
   // 首屏文案 + 主题
   showAuthor(snap);
   applyTheme(snap.theme);
-  document.title = `${snap.name || 'MY TREE'} · TREE ME`;
+  document.title = `${snap.name || 'MY TREE'} · BE TREE MY FRIEND`;
 
   // 访问来源用于"我也要种一棵"的回跳
   makeOne.href = `./${id ? `?from=${encodeURIComponent(id)}` : ''}`;
@@ -130,7 +132,7 @@ async function main() {
   window.__TREE_VIEW_DOCK = 150;
 
   // 动态 import：保证全局量在模块初始化前就绪
-  await import('./tree3d-main.js?v=150');
+  await import('./tree3d-main.js?v=175');
 
   const api = window.tree3dOrnaments;
   for (let i = 0; i < 200 && !(api && api.ready); i++) {
@@ -138,9 +140,20 @@ async function main() {
   }
   if (!api || !api.ready) return fail('模型没加载出来', '刷新一次试试，或者回上一页。');
 
+  // 等 tree3d:ready（SDF + 锚点池就绪）再挂饰：
+  // 否则在慢网下 boneMap 可能还没填，add() 会静默失败；第一帧也容易穿模。
+  await new Promise((resolve) => {
+    if (window.__tree3dReady) return resolve();
+    let done = false;
+    const finish = () => { if (done) return; done = true; window.__tree3dReady = true; resolve(); };
+    window.addEventListener('tree3d:ready', finish, { once: true });
+    setTimeout(finish, 9000);   // 兜底：别把页面卡死
+  });
+
   // 按快照还原挂饰：并发拉取，否则 6 件挂饰会串行下载 6 次
   const list = snap.ornaments || [];
-  await Promise.all(list.map((o) => api.add(o.id, { uid: o.uid, anchor: o.anchor }).catch(() => null)));
+  const restored = await Promise.all(list.map((o) => api.add(o.id, { uid: o.uid, anchor: o.anchor }).catch(() => null)));
+  window.__restoredOrn = restored.filter(Boolean).length;
 
   // 固定动作 + 固定表情
   const main3d = window.tree3dMain;
@@ -170,14 +183,122 @@ async function main() {
     main3d.setView(snap.view);
   }
 
-  if (badge) badge.textContent = '只读 · 拖动可以转';   // badge 现在可能不存在，下面有 null 判断
   if (loader) loader.classList.add('is-hidden');
 
   // 首帧时 flex 布局可能还没稳定，取景会偏大/偏小；布局稳定后再取一次景
-  const refit = () => { try { main3d.resetView(); } catch (_) {} };
-  setTimeout(refit, 120);
-  setTimeout(refit, 600);
-  window.addEventListener('resize', () => setTimeout(refit, 60));
+  // 只有「没有快照视角」时才回默认取景；有视角就严格按作者的来，不再复位
+  const hasView = snap.view && Number.isFinite(snap.view.azimuth);
+  if (!hasView) {
+    try { main3d.resetView(); } catch (_) {}
+    setTimeout(() => { try { main3d.resetView(); } catch (_) {} }, 600);
+  }
+  window.addEventListener('resize', () => {
+    if (hasView) return;          // 有视角的不动，避免把作者构图冲掉
+    setTimeout(() => { try { main3d.resetView(); } catch (_) {} }, 60);
+  });
+
+  // ---- 底部那张可拖动的贺卡 -------------------------------------------
+  function setupGiftCard(blessing) {
+    const card = document.getElementById('giftCard');
+    const text = document.getElementById('giftText');
+    if (!card) return;
+    const bless = String(blessing || '').trim().slice(0, 50);
+    if (!bless) return;
+    if (text) text.textContent = bless;
+    card.hidden = false;
+    card.classList.add('is-entering');
+    // 入场动画结束后必须摘掉 is-entering：否则 is-hint 移除时动画名切回 gift-in，
+    // 会重新从 opacity:0 播一遍，看起来像卡片突然变半透明。
+    setTimeout(() => card.classList.remove('is-entering'), 700);
+    // 4 秒后给一个「按住可以拖动」的提示 + 轻微上浮动画
+    setTimeout(() => {
+      if (!card.hidden && !dragging && !card.classList.contains('is-entering')) {
+        card.classList.add('is-hint');
+      }
+    }, 1400);
+    setTimeout(() => card.classList.remove('is-hint'), 6200);
+
+    // 位置与速度，纯 transform，pointer + 惯性 + 边界回弹
+    let x = 0, y = 0, vx = 0, vy = 0;
+    let dragging = false;
+    let lastX = 0, lastY = 0, lastT = 0;
+    let raf = 0;
+    const baseRotate = -4;
+
+    const bounds = () => {
+      const stage = document.querySelector('.stage') || document.body;
+      const r = stage.getBoundingClientRect();
+      const w = card.offsetWidth;
+      const h = card.offsetHeight;
+      const cx = r.width / 2 - w / 2;
+      return { minX: -cx + 6, maxX: cx - 6, minY: -r.height * 0.6, maxY: r.height * 0.45 - h * 0.2 };
+    };
+
+    const apply = (rot) => {
+      card.style.transform = `translate(calc(-50% + ${x.toFixed(1)}px), ${y.toFixed(1)}px) rotate(${rot}deg)`;
+    };
+
+    const tick = () => {
+      raf = 0;
+      if (dragging) return;
+      vx *= 0.92;
+      vy *= 0.92;
+      x += vx;
+      y += vy;
+      const b = bounds();
+      // 越界回弹
+      if (x < b.minX) { x = b.minX; vx = Math.abs(vx) * 0.42; }
+      if (x > b.maxX) { x = b.maxX; vx = -Math.abs(vx) * 0.42; }
+      if (y < b.minY) { y = b.minY; vy = Math.abs(vy) * 0.42; }
+      if (y > b.maxY) { y = b.maxY; vy = -Math.abs(vy) * 0.42; }
+      // 甩得越快，倾斜越明显
+      const tilt = baseRotate + Math.max(-7, Math.min(7, vx * 0.9));
+      apply(tilt);
+      if (Math.abs(vx) > 0.12 || Math.abs(vy) > 0.12) raf = requestAnimationFrame(tick);
+      else { apply(baseRotate); }
+    };
+
+    card.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary) return;
+      dragging = true;
+      card.classList.remove('is-hint');
+      card.classList.add('is-grabbing');
+      card.setPointerCapture?.(e.pointerId);
+      lastX = e.clientX;
+      lastY = e.clientY;
+      lastT = performance.now();
+      vx = 0; vy = 0;
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      e.preventDefault();
+    });
+
+    card.addEventListener('pointermove', (e) => {
+      if (!dragging || !e.isPrimary) return;
+      const now = performance.now();
+      const dt = Math.max(8, now - lastT);
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      x += dx;
+      y += dy;
+      vx = (dx / dt) * 16;
+      vy = (dy / dt) * 16;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      lastT = now;
+      apply(baseRotate + Math.max(-7, Math.min(7, vx * 0.9)));
+    }, { passive: true });
+
+    const end = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      card.classList.remove('is-grabbing');
+      try { card.releasePointerCapture?.(e.pointerId); } catch (_) {}
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    card.addEventListener('pointerup', end);
+    card.addEventListener('pointercancel', end);
+    card.addEventListener('pointerleave', end);
+  }
 
   // 朋友扫码进来常以为是循环视频，给一句 3.5 秒的拖动提示
   const hintEl = document.getElementById('viewHint');
@@ -193,6 +314,7 @@ async function main() {
     window.addEventListener('pointerdown', hideHint, { passive: true });
   }
 
+  setupGiftCard(snap && snap.blessing);
   startSnow();
 }
 

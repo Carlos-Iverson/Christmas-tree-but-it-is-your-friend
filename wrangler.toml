@@ -3,8 +3,8 @@
 # 接口：https://tree-me.l1530572519.workers.dev/api/*
 # 站点：https://tree-me.pages.dev
 #
-# 部署接口：npx wrangler deploy
-# 部署站点：npx wrangler pages deploy ../tree-me-dist --project-name tree-me
+# 部署接口：wrangler deploy
+# 部署站点：wrangler pages deploy ../tree-me-dist --project-name tree-me
 
 name = "tree-me"
 main = "worker/index.js"

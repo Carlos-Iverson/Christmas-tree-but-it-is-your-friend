@@ -1115,7 +1115,7 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.12); }
 /* postcard modal */
 .card-modal { width: min(92vw, 520px); }
 .card-preview {
-  max-height: min(46dvh, 420px);
+  max-height: min(58dvh, 560px);
   width: auto;
   max-width: 100%;
   margin: 0 auto;
@@ -1522,24 +1522,7 @@ body { background: var(--pine-900); }
   padding-top: 16px;
 }
 
-/* string of fairy lights hanging above the tray */
-.dock::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -9px;
-  height: 14px;
-  pointer-events: none;
-  background-image:
-    radial-gradient(circle at 6px 4px, #fff0cc 0 1.5px, rgba(255, 196, 118, 0.6) 2px, transparent 3.4px),
-    linear-gradient(rgba(233, 192, 138, 0.35), rgba(233, 192, 138, 0.35));
-  background-size: 28px 14px, 100% 1px;
-  background-position: 0 0, 0 3px;
-  background-repeat: repeat-x, no-repeat;
-  filter: drop-shadow(0 0 5px rgba(255, 186, 108, 0.65));
-  opacity: 0.95;
-}
+/* 灯带已按需求移除（需要恢复时把 .dock::before 那段加回来） */
 
 /* brass hairline between the tab row and the tray */
 .dock-panels-wrap::before {
@@ -1722,7 +1705,6 @@ body { background: var(--pine-900); }
 @media (max-width: 720px) {
   .dock { border-radius: 16px 16px 0 0; padding-top: 14px; }
   .dock-tab { font-size: 14px; }
-  .dock::before { background-size: 24px 14px, 100% 1px; }
 }
 
 
@@ -1762,6 +1744,9 @@ body { background: var(--pine-900); }
   .brand { padding: 4px 4px 4px 2px; gap: 6px; }
   .brand-mark { width: 23px; height: 23px; }
   .brand-mark svg { width: 13px; height: 13px; }
+  /* 小屏图标与品牌标记同尺寸，左边缘才对齐 */
+  .brand-meta-ic { width: 23px; height: 23px; flex: 0 0 23px; }
+  .brand-meta-gh svg { width: 15px; height: 15px; }
   .brand-name { font-size: 15px; }
   /* 「换脸」收成图标 FAB，文字在首访引导卡里已经讲过 */
   .face-cta { width: 40px; height: 40px; padding: 0; justify-content: center; }
@@ -2175,3 +2160,237 @@ body { background: var(--pine-900); }
   overflow: hidden;
 }
 .brand-mark.is-face .brand-star { display: none; }
+
+
+/* ---- 银河战舰：轰鸣 + 成员栏 ------------------------------------------- */
+@keyframes galaxy-shake {
+  0%, 100% { transform: translate(0, 0); }
+  10% { transform: translate(-6px, 3px); }
+  20% { transform: translate(7px, -4px); }
+  30% { transform: translate(-5px, -2px); }
+  40% { transform: translate(6px, 4px); }
+  50% { transform: translate(-4px, 2px); }
+  60% { transform: translate(5px, -3px); }
+  70% { transform: translate(-3px, 1px); }
+  80% { transform: translate(3px, 2px); }
+  90% { transform: translate(-2px, -1px); }
+}
+body.is-rumble .stage-shell,
+body.is-rumble .dock { animation: galaxy-shake 780ms cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+
+.galaxy-rumble {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 45%, rgba(60, 110, 220, 0.30), rgba(6, 8, 20, 0.86) 62%);
+  animation: galaxy-flash 1900ms ease both;
+}
+@keyframes galaxy-flash {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  72% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.galaxy-rumble b {
+  font-family: var(--serif);
+  font-size: clamp(22px, 7vw, 34px);
+  letter-spacing: 0.16em;
+  color: #eaf3ff;
+  text-shadow: 0 0 26px rgba(120, 190, 255, 0.85), 0 0 60px rgba(70, 130, 255, 0.5);
+  animation: galaxy-sweep 900ms ease-out both;
+}
+@keyframes galaxy-sweep {
+  0% { letter-spacing: 0.5em; opacity: 0; filter: blur(6px); }
+  100% { letter-spacing: 0.16em; opacity: 1; filter: blur(0); }
+}
+.galaxy-rumble small {
+  font-size: 11px;
+  letter-spacing: 0.32em;
+  color: rgba(190, 220, 255, 0.72);
+}
+.galaxy-rumble.is-out { transition: opacity 480ms ease; opacity: 0; }
+
+
+/* 背景右边那个「银河」标签 */
+.dock-tab-galaxy { color: #9ec4ff; }
+.dock-tab-galaxy.is-active { color: #cfe2ff; }
+.dock-tab-galaxy::after {
+  content: '';
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: #7fb0ff;
+  box-shadow: 0 0 6px rgba(127, 176, 255, 0.9);
+  vertical-align: super;
+}
+.galaxy-card .ornament-name { color: #cfe2ff; }
+
+/* 有了第 4 个标签之后，窄屏上让工具栏换到第二行，标签不挤成两行 */
+.dock-bar { flex-wrap: wrap; row-gap: 6px; }
+.dock-tabs { flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.dock-tabs::-webkit-scrollbar { display: none; }
+.dock-tab { flex: 0 0 auto; white-space: nowrap; }
+.dock-tab-galaxy {
+  font-size: 11.5px;
+  padding: 0 9px;
+  letter-spacing: 0.01em;
+  color: #9ec4ff;
+  border: 1px solid rgba(126, 176, 255, 0.32);
+  background: rgba(60, 100, 180, 0.12);
+}
+.dock-tab-galaxy.is-active {
+  color: #dbe9ff;
+  border-color: rgba(150, 195, 255, 0.7);
+  background: rgba(80, 130, 220, 0.28);
+}
+.dock-tab-galaxy::after { content: none; }
+@media (max-width: 430px) {
+  .dock-tool-count, .ornament-count { display: none; }
+  .dock-mini { padding: 0 10px; }
+}
+
+/* 游戏界面里的作者链接 */
+.author-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(120, 72, 24, 0.22);
+  font-size: 12px;
+  color: rgba(74, 44, 18, 0.66);
+}
+.author-link {
+  color: #6b3d12;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(120, 72, 24, 0.35);
+  padding-bottom: 1px;
+  transition: color 150ms ease, border-color 150ms ease;
+}
+.author-link:hover { color: #3a2010; border-bottom-color: rgba(120, 72, 24, 0.8); }
+.author-links-dot { opacity: 0.4; }
+.author-links-name { opacity: 0.75; }
+
+/* 排版收敛：标题更松、正文更紧 */
+.modal-card h2 {
+  font-family: var(--serif);
+  font-size: 25px;
+  letter-spacing: 0.01em;
+  line-height: 1.25;
+  margin-bottom: 4px;
+}
+.modal-card .modal-copy { font-size: 13px; line-height: 1.65; }
+.intro-steps-short li div b { font-size: 14px; letter-spacing: 0.01em; }
+.intro-steps-short li div p { font-size: 12px; line-height: 1.5; opacity: 0.8; }
+
+/* GitHub 入口（顶栏 + 说明弹窗） */
+.author-link-gh { display: inline-flex; align-items: center; gap: 4px; }
+.author-link-gh svg { width: 13px; height: 13px; opacity: 0.85; }
+
+
+/* 右上角：动作栏正下方的一颗胶囊（打赏作者 ｜ GitHub），与动作栏等宽居中 */
+.top-right {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+}
+.brand-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: rgba(16, 11, 8, 0.5);
+  border: 1px solid rgba(233, 192, 138, 0.22);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
+}
+.brand-meta-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: 1 1 0;
+  height: 22px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  color: rgba(248, 239, 223, 0.8);
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+.brand-meta-row:hover { color: var(--ink); }
+.brand-meta-row:focus-visible {
+  outline: 2px solid var(--brass, #e9c08a);
+  outline-offset: 2px;
+}
+.brand-meta-ic {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px rgba(233, 192, 138, 0.4);
+}
+.brand-meta-gh {
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(248, 239, 223, 0.92);
+  box-shadow: none;
+}
+.brand-meta-gh svg { width: 12px; height: 12px; }
+.brand-meta-text { white-space: nowrap; }
+.brand-meta-sep {
+  width: 1px;
+  height: 11px;
+  flex: 0 0 1px;
+  background: rgba(233, 192, 138, 0.28);
+}
+
+/* 小屏 + 不支持 dvh 的环境：预览图限高，避免挤压下方动作条 */
+@supports not (height: 1dvh) {
+  .card-preview { max-height: 460px; }
+}
+@media (max-height: 700px) {
+  .card-preview { max-height: 44dvh; margin-bottom: 12px; }
+}
+
+/* 动作条：与上方内容留白 + 不透明底，滚动到边缘也不会和贺卡边框糊在一起 */
+.card-actions-wrap { position: relative; }
+.card-actions-row {
+  padding: 4px 0 2px;
+  background: transparent;
+}
+.card-actions-row .card-action-arrow,
+.card-actions-row .card-action {
+  position: relative;
+  z-index: 1;
+}
+
+/* 左上角：与右侧动作栏顶部对齐，并放大约一档 */
+.topbar { align-items: flex-start; }
+.brand-wrap { align-self: flex-start; }
+.brand { min-height: 42px; padding-top: 0; padding-bottom: 0; }
+.brand-mark { width: 25px; height: 25px; flex: 0 0 25px; }
+.brand-mark svg { width: 15px; height: 15px; }
+.brand-name { font-size: 16px; }
+.brand-edit { width: 15px; height: 15px; }
+@media (min-width: 721px) {
+  .brand-mark { width: 27px; height: 27px; flex: 0 0 27px; }
+  .brand-mark svg { width: 16px; height: 16px; }
+  .brand-name { font-size: 17px; }
+}

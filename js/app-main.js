@@ -13,6 +13,7 @@
     night: { name: '雪夜', sub: 'MIDNIGHT', bg: './assets/backgrounds/night.jpg' },
     room: { name: '暖屋', sub: 'HEARTH', bg: './assets/backgrounds/room.jpg' },
     paper: { name: '画册', sub: 'STUDIO', bg: null },
+    galaxy: { name: '银河战舰', sub: 'GALAXY', bg: './assets/backgrounds/galaxy.jpg' },
     custom: { name: '自定义', sub: 'YOURS', bg: null },
   };
   const ACTIONS = {
@@ -36,6 +37,8 @@
     bgm: false,
     ornaments: [],
     blessing: '',
+    eggUnlocked: false,
+    galaxyUnlocked: false,
   };
 
   function loadState() {
@@ -43,12 +46,15 @@
     try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (_) {}
     const s = Object.assign({}, DEFAULTS, saved && typeof saved === 'object' ? saved : {});
     s.theme = THEMES[s.theme] ? s.theme : 'night';
+    s.galaxyUnlocked = s.galaxyUnlocked === true;
+    if (s.theme === 'galaxy' && !s.galaxyUnlocked) s.theme = 'night';
     if (s.theme === 'custom' && !s.customBg) s.theme = 'night';
     s.action = ACTIONS[s.action] ? s.action : 'greeting';
     s.treeName = String(s.treeName || 'MY TREE').slice(0, 10);
     s.faceData = typeof s.faceData === 'string' && s.faceData.startsWith('data:image/') ? s.faceData : '';
     s.sound = s.sound !== false;
     s.bgm = s.bgm === true;
+    s.eggUnlocked = s.eggUnlocked === true;
     s.customBg = typeof s.customBg === 'string' && s.customBg.startsWith('data:image/') ? s.customBg : '';
     s.ornaments = Array.isArray(s.ornaments)
       ? s.ornaments.filter((o) => o && ORNAMENT_BY_ID[o.id] && o.anchor
@@ -103,6 +109,7 @@
   let cardShot = null;
   let cardPhoto = '';   // 用户看到的那一张原图，分享时复用
   const tipState = { moved: false, cardHinted: false };
+  // 彩蛋：寄语里有 12138 再点「i」才解锁朋友头像那一组
   let cardPhotoAction = '';   // 这张照片是在哪个动作下拍的
   let cardHasQR = false;      // 当前预览图有没有二维码
   let blessTimer = 0;
@@ -161,6 +168,8 @@
       sound: state.sound,
       bgm: state.bgm,
       blessing: state.blessing || '',
+      eggUnlocked: state.eggUnlocked === true,
+      galaxyUnlocked: state.galaxyUnlocked === true,
       customBg: state.customBg || '',
       ornaments: state.ornaments.map((o) => ({ uid: o.uid, id: o.id, anchor: o.anchor })),
     };
@@ -343,7 +352,7 @@
   // -----------------------------------------------------------------
 
   function setTab(tab) {
-    if (tab !== 'themes' && tab !== 'actions' && tab !== 'ornaments') return;
+    if (tab !== 'themes' && tab !== 'actions' && tab !== 'ornaments' && tab !== 'galaxy') return;
     currentTab = tab;
     $$('.dock-tab').forEach((b) => {
       const active = b.dataset.tab === tab;
@@ -360,9 +369,29 @@
     }
   }
 
+  // 背景右边那个「银河」按钮：解锁后才出现
+  function renderGalaxyPanel() {
+    const tabBtn = document.getElementById('galaxyTab');
+    const panel = document.getElementById('galaxyPanel');
+    if (!tabBtn || !panel) return;
+    tabBtn.hidden = !state.galaxyUnlocked;
+    if (!state.galaxyUnlocked) {
+      if (currentTab === 'galaxy') setTab('themes');
+      panel.innerHTML = '';
+      return;
+    }
+    const cards = ORNAMENT_EGG.map((o) => `
+      <button class="ornament-card galaxy-card" type="button" data-ornament="${o.id}" aria-label="登舰：${o.name}">
+        <img src="./assets/ornaments/thumbs/${o.id}.webp" alt="" draggable="false" />
+        <span class="ornament-name">${o.name}</span>
+      </button>`).join('');
+    panel.innerHTML = `<div class="ornament-track">${cards}</div>`;
+  }
+
   function renderThemePanel() {
     const builtins = Object.entries(THEMES)
       .filter(([id]) => id !== 'custom')
+      .filter(([id]) => id !== 'galaxy' || state.galaxyUnlocked)
       .map(([id, t]) => {
         const absBg = t.bg ? new URL(t.bg, location.href).href : '';
         return `
@@ -381,15 +410,19 @@
          </button>`
       : '';
 
+    const crew = '';
+
     themePanel.innerHTML = `<div class="theme-track">${builtins}${customTile}
       <button class="theme-card theme-upload" type="button" id="bgUploadBtn" aria-label="上传背景图">
         <span class="theme-upload-plus">＋</span>
         <span class="theme-name">上传背景</span>
       </button></div>
+      ${crew}
       ${state.customBg ? '<div class="theme-actions"><button class="mini-btn" type="button" id="bgClearBtn">移除我的背景</button></div>' : ''}
       <input type="file" id="bgFileInput" accept="image/*" hidden />`;
     applyTheme();
 
+    renderGalaxyPanel();
     const upBtn = $('#bgUploadBtn');
     const fileInput = $('#bgFileInput');
     if (upBtn && fileInput) {
@@ -475,7 +508,8 @@
   }
 
   function renderOrnamentPanel() {
-    const cards = ORNAMENT_CATALOG.map((o) => `
+    const list = state.eggUnlocked ? ORNAMENT_CATALOG : ORNAMENT_NORMAL;
+    const cards = list.map((o) => `
       <button class="ornament-card" type="button" data-ornament="${o.id}" aria-label="挂上${o.name}">
         <img src="./assets/ornaments/thumbs/${o.id}.webp" alt="" draggable="false" />
         <span class="ornament-name">${o.name}</span>
@@ -595,7 +629,7 @@
         camBtn.classList.add('is-hinting');
         setTimeout(() => camBtn.classList.remove('is-hinting'), 6200);
       }
-      setTimeout(() => showToast('已经很出片了！点右上角相机生成专属贺卡', '✦'), 900);
+      setTimeout(() => showToast('差不多了，点右上角相机就能拍贺卡', '✦'), 900);
     }
   }
 
@@ -625,7 +659,7 @@
   }
 
   function randomOrnament() {
-    const ids = ORNAMENT_CATALOG.map((o) => o.id);
+    const ids = (state.eggUnlocked ? ORNAMENT_CATALOG : ORNAMENT_NORMAL).map((o) => o.id);
     addOrnament(ids[Math.floor(Math.random() * ids.length)]);
   }
 
@@ -719,7 +753,8 @@
       dragGhost.classList.toggle('is-over-tree', drag.overTree);
     };
 
-    ornamentPanel.addEventListener('pointerdown', (e) => {
+    const dockPanels = document.querySelector('.dock-panels') || ornamentPanel;
+    dockPanels.addEventListener('pointerdown', (e) => {
       const card = e.target.closest('[data-ornament]');
       if (!card || !e.isPrimary) return;
       const img = card.querySelector('img');
@@ -1149,9 +1184,135 @@
     });
   }
 
+  // 贴图缓存：木头 / 纸 / 缎面，全部来自 CC0 实拍素材
+  let uiTexCache = null;
+  async function loadUiTextures() {
+    if (uiTexCache) return uiTexCache;
+    const one = (src) => loadImage(src).catch(() => null);
+    const [wood, cardBg] = await Promise.all([
+      one('./assets/ui/wood.jpg'),
+      one('./assets/ui/card-bg.jpg'),
+    ]);
+    uiTexCache = { wood, cardBg };
+    return uiTexCache;
+  }
+
+  function patternOf(g, img, scaleFactor = 1) {
+    if (!img) return null;
+    const pat = g.createPattern(img, 'repeat');
+    if (pat && pat.setTransform && typeof DOMMatrix === 'function') {
+      pat.setTransform(new DOMMatrix().scale(scaleFactor));
+    }
+    return pat;
+  }
+
+  // 二维码：指定位置和尺寸
+  function drawQrAt(g, url, x, y, size) {
+    if (typeof qrcode !== 'function' || !url) return false;
+    let qr;
+    try {
+      qr = qrcode(0, 'M');
+      qr.addData(url);
+      qr.make();
+    } catch (_) { return false; }
+    const count = qr.getModuleCount();
+    const quiet = 2;
+    const cell = size / (count + quiet * 2);
+    g.save();
+    g.fillStyle = '#ffffff';
+    const pad = 8;
+    g.beginPath();
+    if (g.roundRect) g.roundRect(x - pad, y - pad, size + pad * 2, size + pad * 2, 10);
+    else g.rect(x - pad, y - pad, size + pad * 2, size + pad * 2);
+    g.fill();
+    g.fillStyle = '#12241c';
+    for (let row = 0; row < count; row++) {
+      for (let col = 0; col < count; col++) {
+        if (qr.isDark(row, col)) {
+          g.fillRect(x + (col + quiet) * cell, y + (row + quiet) * cell, Math.ceil(cell), Math.ceil(cell));
+        }
+      }
+    }
+    g.restore();
+    return true;
+  }
+
+  // 木质画框 + 3D 截图
+  function drawFramedPhoto(g, photo, x, y, w, h, woodPat, backdrop = '#0d2a22') {
+    const border = 48;
+    g.save();
+    g.shadowColor = 'rgba(0, 0, 0, 0.5)';
+    g.shadowBlur = 34;
+    g.shadowOffsetY = 14;
+    g.beginPath();
+    if (g.roundRect) g.roundRect(x, y, w, h, 18); else g.rect(x, y, w, h);
+    g.fillStyle = '#5a3a1c';
+    g.fill();
+    g.restore();
+
+    // 木纹框体
+    g.save();
+    g.beginPath();
+    if (g.roundRect) g.roundRect(x, y, w, h, 18); else g.rect(x, y, w, h);
+    g.clip();
+    if (woodPat) {
+      g.fillStyle = woodPat;
+      g.fillRect(x, y, w, h);
+    } else {
+      g.fillStyle = '#c98a44';
+      g.fillRect(x, y, w, h);
+    }
+    // 暖光 + 边缘暗角，让木框有立体感
+    const light = g.createLinearGradient(x, y, x, y + h);
+    light.addColorStop(0, 'rgba(255, 226, 170, 0.20)');
+    light.addColorStop(0.45, 'rgba(255, 226, 170, 0.0)');
+    light.addColorStop(1, 'rgba(60, 30, 8, 0.34)');
+    g.fillStyle = light;
+    g.fillRect(x, y, w, h);
+    // 框内斜切高光，做出立体框边
+    g.strokeStyle = 'rgba(255, 232, 186, 0.28)';
+    g.lineWidth = 3;
+    g.beginPath();
+    if (g.roundRect) g.roundRect(x + 6, y + 6, w - 12, h - 12, 14); else g.rect(x + 6, y + 6, w - 12, h - 12);
+    g.stroke();
+    g.strokeStyle = 'rgba(70, 38, 10, 0.4)';
+    g.lineWidth = 2;
+    g.beginPath();
+    if (g.roundRect) g.roundRect(x + border - 5, y + border - 5, w - (border - 5) * 2, h - (border - 5) * 2, 10);
+    else g.rect(x + border - 5, y + border - 5, w - (border - 5) * 2, h - (border - 5) * 2);
+    g.stroke();
+    g.restore();
+
+    // 内嵌照片
+    const px = x + border;
+    const py = y + border;
+    const pw = w - border * 2;
+    const ph = h - border * 2;
+    g.save();
+    g.beginPath();
+    if (g.roundRect) g.roundRect(px, py, pw, ph, 8); else g.rect(px, py, pw, ph);
+    g.clip();
+    g.fillStyle = backdrop;
+    g.fillRect(px, py, pw, ph);
+    const cropW = photo.width * 0.74;
+    const cropH = photo.height * 0.80;
+    const cropX = (photo.width - cropW) / 2;
+    const cropY = Math.max(0, (photo.height - cropH) * 0.30);
+    const sc = Math.max(pw / cropW, ph / cropH);
+    g.drawImage(photo, cropX, cropY, cropW, cropH, px + (pw - cropW * sc) / 2, py + (ph - cropH * sc) / 2, cropW * sc, cropH * sc);
+    g.restore();
+
+    // 照片内描边
+    g.strokeStyle = 'rgba(255, 238, 205, 0.28)';
+    g.lineWidth = 2;
+    g.beginPath();
+    if (g.roundRect) g.roundRect(px, py, pw, ph, 8); else g.rect(px, py, pw, ph);
+    g.stroke();
+  }
+
+  // 长图贺卡：上半画框，下半贺卡
   async function makePostcard(shareUrl = '', blessing = '', photoData = '') {
     const api = window.tree3dMain;
-    // 优先用已经拍好的那一张，保证和用户看到的是同一张
     const shot = photoData || (api && typeof api.snapshot === 'function' ? api.snapshot(1500, 1050) : '');
     if (!shot) return null;
     let photo;
@@ -1160,9 +1321,11 @@
     } catch (_) {
       return null;
     }
+    const tex = await loadUiTextures();
 
     const W = 1080;
-    const H = 1350;
+    const H = 2020;
+    const margin = 56;
     const c = document.createElement('canvas');
     c.width = W;
     c.height = H;
@@ -1170,114 +1333,257 @@
 
     const isPaper = state.theme === 'paper';
     const isRoom = state.theme === 'room';
+
     // 背景
     const grad = g.createLinearGradient(0, 0, 0, H);
     if (isPaper) {
       grad.addColorStop(0, '#f6ecda');
-      grad.addColorStop(1, '#e2cfae');
+      grad.addColorStop(1, '#dbc39c');
     } else if (isRoom) {
       grad.addColorStop(0, '#46261a');
       grad.addColorStop(1, '#160c08');
     } else {
-      grad.addColorStop(0, '#113026');
-      grad.addColorStop(1, '#04130f');
+      grad.addColorStop(0, '#123328');
+      grad.addColorStop(1, '#03100c');
     }
     g.fillStyle = grad;
     g.fillRect(0, 0, W, H);
 
-    // 星星点
+    // 星点
     g.save();
-    for (let i = 0; i < 110; i++) {
-      const x = Math.random() * W;
-      const y = Math.random() * H * 0.62;
-      const r = Math.random() * 1.9 + 0.5;
-      g.globalAlpha = 0.15 + Math.random() * 0.5;
+    for (let i = 0; i < 150; i++) {
+      const sx = Math.random() * W;
+      const sy = Math.random() * H * 0.58;
+      const r = Math.random() * 1.9 + 0.4;
+      g.globalAlpha = 0.12 + Math.random() * 0.45;
       g.fillStyle = isPaper ? '#7a5a2a' : '#f7efdd';
       g.beginPath();
-      g.arc(x, y, r, 0, Math.PI * 2);
+      g.arc(sx, sy, r, 0, Math.PI * 2);
       g.fill();
     }
     g.restore();
 
-    const ink = isPaper ? '#3a2a18' : '#f7efdd';
+    const ink = isPaper ? '#3a2a18' : '#fbf3e2';
     const gold = isPaper ? '#8a6a30' : '#e8c374';
 
-    // 顶部标题
+    // 标题
     g.textAlign = 'center';
-    g.fillStyle = gold;
     g.fillStyle = ink;
-    g.font = '700 82px "Iowan Old Style", "Palatino Linotype", Georgia, serif';
+    g.font = '700 46px "Iowan Old Style", "Palatino Linotype", Georgia, serif';
+    g.letterSpacing = '5px';
+    g.fillText('BE TREE MY FRIEND', W / 2, 124);
     g.letterSpacing = '0px';
-    g.fillText('TREE ME', W / 2, 150);
 
-    // 照片：圆角 + 细边
-    const m = 86;
-    const pw = W - m * 2;
-    const ph = Math.round(pw * 0.74);
-    const py = 280;
-    const r = 26;
+    // 上半：画框（近正方形）
+    const frameY = 196;
+    const frameSize = 968;
+    drawFramedPhoto(g, photo, margin, frameY, frameSize, frameSize, patternOf(g, tex.wood, 1.35));
 
+    // 树名
+    g.fillStyle = ink;
+    g.font = '700 46px "Iowan Old Style", "Palatino Linotype", Georgia, serif';
+    g.fillText((state.treeName || 'MY TREE').toUpperCase(), W / 2, frameY + frameSize + 74);
+
+    // 下半：贺卡
+    const cardX = margin;
+    const cardY = frameY + frameSize + 116;
+    const cardW = 968;
+    const cardH = Math.round(cardW * (tex.cardBg ? tex.cardBg.height / tex.cardBg.width : 0.63));
     g.save();
+    g.shadowColor = 'rgba(0, 0, 0, 0.5)';
+    g.shadowBlur = 40;
+    g.shadowOffsetY = 16;
     g.beginPath();
-    if (g.roundRect) g.roundRect(m, py, pw, ph, r);
-    else g.rect(m, py, pw, ph);
-    g.clip();
-    // 裁掉 3D 画面四周的留白，让树占满贺卡（源图中心略偏上）
-    const cropW = photo.width * 0.66;
-    const cropH = photo.height * 0.92;
-    const cropX = (photo.width - cropW) / 2;
-    const cropY = Math.max(0, (photo.height - cropH) * 0.42);
-    const s = Math.max(pw / cropW, ph / cropH);
-    const dw = cropW * s;
-    const dh = cropH * s;
-    g.drawImage(photo, cropX, cropY, cropW, cropH, m + (pw - dw) / 2, py + (ph - dh) / 2, dw, dh);
+    if (g.roundRect) g.roundRect(cardX, cardY, cardW, cardH, 20); else g.rect(cardX, cardY, cardW, cardH);
+    g.fillStyle = '#FBF3DF';
+    g.fill();
     g.restore();
 
-    g.strokeStyle = isPaper ? 'rgba(90,64,30,0.35)' : 'rgba(255,240,205,0.35)';
+    // 贺卡底图（用户提供的实拍贺卡）
+    g.save();
+    g.beginPath();
+    if (g.roundRect) g.roundRect(cardX, cardY, cardW, cardH, 18); else g.rect(cardX, cardY, cardW, cardH);
+    g.clip();
+    if (tex.cardBg) {
+      g.drawImage(tex.cardBg, cardX, cardY, cardW, cardH);
+    } else {
+      g.fillStyle = '#FBF3DF';
+      g.fillRect(cardX, cardY, cardW, cardH);
+    }
+    g.restore();
+
+    // 卡边
+    g.strokeStyle = 'rgba(150, 112, 56, 0.35)';
     g.lineWidth = 2;
     g.beginPath();
-    if (g.roundRect) g.roundRect(m, py, pw, ph, r);
-    else g.rect(m, py, pw, ph);
+    if (g.roundRect) g.roundRect(cardX, cardY, cardW, cardH, 18); else g.rect(cardX, cardY, cardW, cardH);
     g.stroke();
 
-    // 树名 + 日期
+    // 寄语（居中）
+    const bless = String(blessing || '').trim().slice(0, 50);
+    const textTop = cardY + cardH * 0.44;
+    g.textAlign = 'center';
+    g.fillStyle = 'rgba(58, 36, 16, 0.92)';
+    g.font = 'italic 400 42px "Iowan Old Style", "Palatino Linotype", Georgia, serif';
+    const lines = wrapText(g, bless || 'Merry Christmas', cardW - 160, 3);
+    const lineH = 58;
+    lines.forEach((line, i) => g.fillText(line, W / 2, textTop + 46 + i * lineH));
+
+    g.fillStyle = 'rgba(150, 106, 40, 0.9)';
+    g.font = '500 20px "Iowan Old Style", "Palatino Linotype", Georgia, serif';
+    g.letterSpacing = '10px';
+    g.fillText('MERRY CHRISTMAS', W / 2, textTop + 46 + lines.length * lineH + 34);
+    g.letterSpacing = '0px';
+
+    // 署名区：左边一行字，右边二维码
+    const qrSize = 138;
+    const qrX = cardX + cardW - 54 - qrSize;
+    const qrY = cardY + cardH - 50 - qrSize;
+    const drew = drawQrAt(g, shareUrl, qrX, qrY, qrSize);
+    if (drew) {
+      g.textAlign = 'right';
+      g.fillStyle = 'rgba(58, 36, 16, 0.85)';
+      g.font = '500 26px "PingFang SC", "Hiragino Sans GB", sans-serif';
+      g.fillText('扫码看这棵圣诞树', qrX - 26, qrY + qrSize - 46);
+      g.fillStyle = 'rgba(150, 106, 40, 0.75)';
+      g.font = '500 15px "Iowan Old Style", Georgia, serif';
+      g.letterSpacing = '4px';
+      g.fillText('SCAN TO SEE MY TREE', qrX - 26, qrY + qrSize - 18);
+      g.letterSpacing = '0px';
+    }
+
+    // 左下角署名
     const d = new Date();
     const dateStr = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
-    g.fillStyle = ink;
-    g.font = '700 54px "Iowan Old Style", "Palatino Linotype", Georgia, serif';
-    g.fillText((state.treeName || 'MY TREE').toUpperCase(), W / 2, py + ph + 96);
-    // 寄语（可选）：最多两行，衬线斜体，居中
-    const bless = String(blessing || '').trim().slice(0, 50);
-    let y = py + ph + 152;
-    if (bless) {
-      g.fillStyle = isPaper ? 'rgba(60,38,20,0.86)' : 'rgba(255,240,215,0.9)';
-      g.font = 'italic 400 30px "Iowan Old Style", "Palatino Linotype", Georgia, serif';
-      const lines = wrapText(g, bless, W - m * 2 - 40, 2);
-      for (const line of lines) { g.fillText(line, W / 2, y); y += 38; }
-      y += 6;
-    }
-    g.fillStyle = gold;
-    g.font = '500 26px "Iowan Old Style", "Palatino Linotype", Georgia, serif';
-    g.letterSpacing = '8px';
-    g.fillText('Merry Christmas', W / 2, y + 6);
+    g.textAlign = 'left';
+    g.fillStyle = 'rgba(120, 84, 38, 0.8)';
+    g.font = '500 14px "Iowan Old Style", Georgia, serif';
+    g.letterSpacing = '2px';
+    g.fillText('BE TREE MY FRIEND', cardX + 48, cardY + cardH - 52);
     g.letterSpacing = '0px';
-    g.globalAlpha = 0.62;
-    g.font = '400 24px "Iowan Old Style", "Palatino Linotype", Georgia, serif';
-    g.fillText(dateStr, W / 2, H - 74);
-    g.globalAlpha = 1;
-
-    // 底部细线
-    g.strokeStyle = isPaper ? 'rgba(90,64,30,0.22)' : 'rgba(255,240,205,0.22)';
-    g.lineWidth = 1;
-    g.beginPath();
-    g.moveTo(m, H - 118);
-    g.lineTo(W - m, H - 118);
-    g.stroke();
-
-    // 右下角二维码：每张被转发的贺卡都是拉新入口
-    if (shareUrl) drawCardQr(g, shareUrl, W, H, m, isPaper, ink, gold);
+    g.fillStyle = 'rgba(120, 84, 38, 0.6)';
+    g.font = '400 16px "Iowan Old Style", Georgia, serif';
+    g.fillText(dateStr, cardX + 48, cardY + cardH - 26);
 
     return c.toDataURL('image/png');
+  }
+
+  // 黄白色贺卡 + 红色打结绸带；寄语写在卡面上
+  function drawGreetingCard(g, x, y, w, h, bless, rotate, isPaper) {
+    const round = (ctx, rx, ry, rw, rh, r) => {
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(rx, ry, rw, rh, r);
+      else ctx.rect(rx, ry, rw, rh);
+    };
+    g.save();
+    g.translate(x + w / 2, y + h / 2);
+    g.rotate(rotate);
+
+    // 投影
+    g.shadowColor = 'rgba(0, 0, 0, 0.42)';
+    g.shadowBlur = 30;
+    g.shadowOffsetY = 12;
+    const body = g.createLinearGradient(0, -h / 2, 0, h / 2);
+    body.addColorStop(0, '#FFFBEF');
+    body.addColorStop(0.55, '#FBF1D6');
+    body.addColorStop(1, '#F1E0B6');
+    round(g, -w / 2, -h / 2, w, h, 14);
+    g.fillStyle = body;
+    g.fill();
+    g.shadowColor = 'transparent';
+
+    // 纸边
+    g.lineWidth = 1.5;
+    g.strokeStyle = 'rgba(150, 112, 56, 0.36)';
+    round(g, -w / 2, -h / 2, w, h, 14);
+    g.stroke();
+    round(g, -w / 2 + 7, -h / 2 + 7, w - 14, h - 14, 10);
+    g.strokeStyle = 'rgba(150, 112, 56, 0.18)';
+    g.stroke();
+
+    // 红绸带：竖向 + 横向，十字在左上
+    const bandW = 22;
+    const vx = -w / 2 + w * 0.30;
+    const hy = -h / 2 + h * 0.30;
+    const ribbon = g.createLinearGradient(vx - bandW / 2, 0, vx + bandW / 2, 0);
+    ribbon.addColorStop(0, '#8f231c');
+    ribbon.addColorStop(0.45, '#c8352a');
+    ribbon.addColorStop(1, '#9d2a22');
+    g.fillStyle = ribbon;
+    g.fillRect(vx - bandW / 2, -h / 2, bandW, h);
+    const ribbonH = g.createLinearGradient(0, hy - bandW / 2, 0, hy + bandW / 2);
+    ribbonH.addColorStop(0, '#8f231c');
+    ribbonH.addColorStop(0.45, '#c8352a');
+    ribbonH.addColorStop(1, '#9d2a22');
+    g.fillStyle = ribbonH;
+    g.fillRect(-w / 2, hy - bandW / 2, w, bandW);
+
+    // 绸带高光
+    g.globalAlpha = 0.22;
+    g.fillStyle = '#ff9d8a';
+    g.fillRect(vx - bandW / 2 + 3, -h / 2, 4, h);
+    g.fillRect(-w / 2, hy - bandW / 2 + 3, w, 4);
+    g.globalAlpha = 1;
+
+    // 蝴蝶结（两个环 + 结 + 两条飘带）
+    const bowX = vx;
+    const bowY = hy;
+    g.fillStyle = '#b62c22';
+    g.strokeStyle = 'rgba(90, 18, 14, 0.45)';
+    g.lineWidth = 1.5;
+    // 左环
+    g.save();
+    g.beginPath();
+    g.ellipse(bowX - 30, bowY - 4, 30, 17, -0.35, 0, Math.PI * 2);
+    g.fill(); g.stroke();
+    g.restore();
+    // 右环
+    g.save();
+    g.beginPath();
+    g.ellipse(bowX + 30, bowY - 4, 30, 17, 0.35, 0, Math.PI * 2);
+    g.fill(); g.stroke();
+    g.restore();
+    // 飘带
+    g.beginPath();
+    g.moveTo(bowX - 6, bowY + 8);
+    g.quadraticCurveTo(bowX - 30, bowY + 46, bowX - 46, bowY + 40);
+    g.quadraticCurveTo(bowX - 24, bowY + 30, bowX - 6, bowY + 20);
+    g.closePath(); g.fill();
+    g.beginPath();
+    g.moveTo(bowX + 6, bowY + 8);
+    g.quadraticCurveTo(bowX + 34, bowY + 44, bowX + 50, bowY + 34);
+    g.quadraticCurveTo(bowX + 26, bowY + 26, bowX + 6, bowY + 18);
+    g.closePath(); g.fill();
+    // 结
+    g.beginPath();
+    g.ellipse(bowX, bowY, 13, 11, 0, 0, Math.PI * 2);
+    g.fillStyle = '#cf3a2c';
+    g.fill(); g.stroke();
+
+    // 寄语写在绸带右侧的卡面
+    const textLeft = vx + bandW / 2 + 20;
+    const textRight = w / 2 - 26;
+    const textW = textRight - textLeft;
+    g.save();
+    g.beginPath();
+    g.rect(textLeft - 6, -h / 2 + 12, textW + 12, h - 24);
+    g.clip();
+    g.textAlign = 'left';
+    g.fillStyle = 'rgba(58, 36, 16, 0.92)';
+    const body16 = bless || 'Merry Christmas';
+    g.font = 'italic 400 25px "Iowan Old Style", "Palatino Linotype", Georgia, serif';
+    const lines = wrapText(g, body16, textW, 3);
+    const lineH = 34;
+    const startY = -((lines.length - 1) * lineH) / 2 + 4;
+    lines.forEach((line, i) => g.fillText(line, textLeft, startY + i * lineH));
+    g.restore();
+
+    // 卡面小字
+    g.textAlign = 'right';
+    g.fillStyle = 'rgba(150, 106, 40, 0.85)';
+    g.font = '500 15px "Iowan Old Style", "Palatino Linotype", Georgia, serif';
+    g.fillText('MERRY CHRISTMAS', w / 2 - 26, h / 2 - 22);
+    g.restore();
   }
 
   // 按宽度折行（中文逐字，英文按词），最多 maxLines 行，超出加省略号
@@ -1356,9 +1662,21 @@
       state.blessing || '',
       (() => {
         const v = window.tree3dMain && window.tree3dMain.getView ? window.tree3dMain.getView() : null;
-        return v ? [v.azimuth, v.polar, v.distance].map((x) => x.toFixed(2)).join(',') : '';
+        return v ? [v.azimuth, v.polar, v.distance, v.spin || 0].map((x) => Number(x).toFixed(2)).join(',') : '';
       })(),
-      state.ornaments.map((o) => o.id + ':' + (o.uid || '')),
+      // 脸的哈希（不是长度：两张差不多大的脸不能撞车）
+      (() => {
+        let h = 5381;
+        const str = state.faceData || '';
+        for (let i = 0; i < str.length; i += 7) h = ((h * 33) ^ str.charCodeAt(i)) >>> 0;
+        return `${str.length}:${h.toString(16)}`;
+      })(),
+      // 挂点坐标也要进签名：同一件挂饰换枝头 = 新快照
+      state.ornaments.map((o) => {
+        const a = o.anchor || {};
+        const loc = Array.isArray(a.local) ? a.local.map((n) => Number(n).toFixed(3)).join(',') : '';
+        return `${o.id}:${o.uid || ''}:${a.bone || ''}:${loc}`;
+      }),
     ]);
   }
 
@@ -1854,6 +2172,7 @@
     const blessingInput = $('#blessingInput');
     const blessingCount = $('#blessingCount');
     let shareBusy = false;
+  let galaxyClicks = 0;
 
     function syncBlessingCount() {
       if (!blessingInput || !blessingCount) return;
@@ -1885,10 +2204,54 @@
 
     if (shareInfoBtn && shareInfo) {
       shareInfoBtn.addEventListener('click', () => {
+        // 暗号：寄语里写 12138，连点这个 i 三次，银河战舰会轰鸣
+        const hasCode = String(state.blessing || '').includes('12138');
+        if (hasCode) {
+          galaxyClicks += 1;
+          if (galaxyClicks >= 3) {
+            galaxyClicks = 0;
+            unlockGalaxy();
+            return;
+          }
+          showToast(`…${galaxyClicks}/3`, '✦');
+          return;
+        }
+        galaxyClicks = 0;
         const open = shareInfo.hidden;
         shareInfo.hidden = !open;
         shareInfoBtn.setAttribute('aria-expanded', String(open));
       });
+    }
+
+    // 银河战舰：三次点击之后解锁
+    function unlockGalaxy() {
+      const first = !state.galaxyUnlocked;
+      state.galaxyUnlocked = true;
+      state.eggUnlocked = true;
+      state.theme = 'galaxy';
+      saveState();
+      applyTheme();
+      renderThemePanel();
+      renderOrnamentPanel();
+      closeModal(cardModal);
+      setTimeout(() => setTab('galaxy'), 1200);
+      sound.sparkle();
+      showGalaxyRumble();
+      if (first) setTimeout(() => showToast('银河战舰成员已登舰', '✦'), 1900);
+    }
+
+    // 轰鸣：整屏震动 + 一行大字
+    function showGalaxyRumble() {
+      const el = document.createElement('div');
+      el.className = 'galaxy-rumble';
+      el.innerHTML = '<b>银河战舰开始轰鸣</b><small>GALAXY BATTLESHIP ONLINE</small>';
+      document.body.appendChild(el);
+      document.body.classList.add('is-rumble');
+      setTimeout(() => document.body.classList.remove('is-rumble'), 900);
+      setTimeout(() => {
+        el.classList.add('is-out');
+        setTimeout(() => el.remove(), 520);
+      }, 1700);
     }
 
     async function copyText(text) {
@@ -2099,6 +2462,31 @@
     window.addEventListener('tree:interacted', fadeHintOnce, { once: true });
     if (window.tree3dOrnaments && window.tree3dOrnaments.ready) restoreOrnaments();
     applyInputHintText();
+  // 说明弹窗里的作者链接
+  (() => {
+    const cfg = window.TREE_ME_CONFIG || {};
+    const author = cfg.author || {};
+    const tip = document.getElementById('edTipLink');
+    const gh = document.getElementById('edGithubLink');
+    const tipTop = document.getElementById('edTipLinkTop');
+    const ghTop = document.getElementById('edGithubLinkTop');
+    if (tip && author.tip) tip.href = author.tip;
+    if (gh && author.github) gh.href = author.github;
+    if (tipTop) {
+      if (author.tip) tipTop.href = author.tip;
+      else tipTop.hidden = true;
+    }
+    if (ghTop) {
+      if (author.github) ghTop.href = author.github;
+      else ghTop.hidden = true;
+    }
+    // 左上角「打赏作者」用的头像
+    const av = document.getElementById('brandAuthorAvatar');
+    if (av) {
+      if (author.avatar) av.src = author.avatar;
+      else av.hidden = true;
+    }
+  })();
   // 这两个都依赖 3D 模块的 API，等它 ready 之后再接
   const boot3dFeatures = () => {
     initShake();

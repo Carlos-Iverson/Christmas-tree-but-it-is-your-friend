@@ -1,7 +1,7 @@
 {
-  "name": "TREE ME · 种一棵自己",
-  "short_name": "TREE ME",
-  "description": "上传一张脸，种一棵自己的 3D 圣诞树。18 件挂饰、8 个动作、3 套背景，生成带二维码的贺卡分享给朋友。",
+  "name": "BE TREE MY FRIEND",
+  "short_name": "BE TREE",
+  "description": "上传一张脸，种一棵自己的 3D 圣诞树。13 件挂饰（含隐藏彩蛋）、8 个动作、3 套背景，生成带二维码的贺卡分享给朋友。",
   "lang": "zh-CN",
   "start_url": "./",
   "scope": "./",

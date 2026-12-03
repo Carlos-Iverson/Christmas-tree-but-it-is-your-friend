@@ -8,6 +8,10 @@
 
 const API_ORIGIN = 'https://tree-me.l1530572519.workers.dev';
 
+// 只有带着这个令牌的请求，Worker 才相信 X-Client-IP。
+// 值来自 Pages 项目环境变量 PROXY_TOKEN（secret），不在仓库里。
+// Worker 侧用 wrangler secret 存同一个值，两边必须一致。
+
 export const onRequest = async (context) => {
   const { request } = context;
   const url = new URL(request.url);
@@ -22,7 +26,10 @@ export const onRequest = async (context) => {
   headers.set('Accept', 'application/json');
   // 代理后 Worker 看到的是 Function 的 IP，这里把真实 IP 传下去用于配额
   const clientIp = request.headers.get('CF-Connecting-IP');
+  const proxyToken = context.env && context.env.PROXY_TOKEN;
   if (clientIp) headers.set('X-Client-IP', clientIp);
+  // 没有配置令牌就不发：Worker 会退回按 Pages 出口 IP 计数（仍可用，只是配额粗一些）
+  if (proxyToken) headers.set('X-Tree-Proxy', proxyToken);
 
   const init = {
     method: request.method,
