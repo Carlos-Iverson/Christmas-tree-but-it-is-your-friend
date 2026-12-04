@@ -103,7 +103,11 @@ async function main() {
   let snap;
   try {
     const base = API || '';
-    const res = await fetch(`${base}/api/trees/${encodeURIComponent(id)}`, { cache: 'no-store' });
+    const res = await fetch(`${base}/api/trees/${encodeURIComponent(id)}`, {
+    cache: 'no-store',
+    // 弱网下别无限转圈：12 秒还没回来就当失败
+    signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined,
+  });
     if (res.status === 404) return fail('这棵树不在了', '链接可能过期了，或者复制时少了几位。');
     if (!res.ok) return fail('树暂时打不开', '刚才没连上，刷新试试');
     snap = await res.json();
@@ -114,7 +118,7 @@ async function main() {
   // 首屏文案 + 主题
   showAuthor(snap);
   applyTheme(snap.theme);
-  document.title = `${snap.name || 'MY TREE'} · BE TREE MY FRIEND`;
+  document.title = `${snap.name || 'MY TREE'} - BE TREE MY FRIEND`;
 
   // 访问来源用于"我也要种一棵"的回跳
   makeOne.href = `./${id ? `?from=${encodeURIComponent(id)}` : ''}`;
@@ -132,7 +136,11 @@ async function main() {
   window.__TREE_VIEW_DOCK = 150;
 
   // 动态 import：保证全局量在模块初始化前就绪
-  await import('./tree3d-main.js?v=178');
+  try {
+  await import('./tree3d-main.js?v=179');
+} catch (_) {
+  return fail('模型没加载出来', '检查一下网络，刷新试试。');
+}
 
   const api = window.tree3dOrnaments;
   for (let i = 0; i < 200 && !(api && api.ready); i++) {
@@ -171,10 +179,16 @@ async function main() {
   if (actEl) {
     const label = ACTION_LABEL[snap.action];
     const ornCount = (snap.ornaments || []).length;
-    const parts = [];
-    if (label) parts.push(`动作 · ${label}`);
-    parts.push(ornCount ? `挂饰 ${ornCount} 件` : '没有挂饰');
-    actEl.textContent = parts.join('   ·   ');
+    // 说人话，不用「动作 · X · 挂饰 N 件」那种参数面板腔
+    let line;
+    if (label && ornCount) {
+      line = label === '待机' ? `待机中，挂了 ${ornCount} 件` : `正在跳${label}，挂了 ${ornCount} 件`;
+    } else if (label) {
+      line = label === '待机' ? '待机中' : `正在跳${label}`;
+    } else {
+      line = `挂了 ${ornCount} 件挂饰`;
+    }
+    actEl.textContent = line;
     actEl.hidden = false;
   }
 

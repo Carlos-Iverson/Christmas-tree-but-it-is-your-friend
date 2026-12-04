@@ -134,7 +134,9 @@
     if (!el) return;
     const photoName = ACTIONS[cardPhotoAction] ? ACTIONS[cardPhotoAction].name : '—';
     const shareName = ACTIONS[state.action] ? ACTIONS[state.action].name : '—';
-    el.textContent = `这张照片：${photoName}　·　扫码看到的动作：${shareName}`;
+    el.textContent = photoName === shareName
+      ? `照片和扫码都是「${photoName}」`
+      : `照片是「${photoName}」，扫码会跳「${shareName}」`;
     el.classList.toggle('is-mismatch', photoName !== shareName);
   }
 
@@ -236,8 +238,8 @@
     const foot = document.getElementById('introFootHint');
     if (foot) {
       foot.textContent = coarse
-        ? '单指转树 · 双指缩放 · 双击复位'
-        : '拖动转树 · 滚轮缩放 · 双击复位';
+        ? '单指转树，双指缩放，双击复位'
+        : '拖动转树，滚轮缩放，双击复位';
     }
   }
 
@@ -1872,8 +1874,8 @@
     const coarse = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
     if (stageHint) {
       stageHint.textContent = coarse
-        ? '单指转树 · 双指缩放 · 双击复位'
-        : '拖动转树 · 滚轮缩放 · 双击复位';
+        ? '单指转树，双指缩放，双击复位'
+        : '拖动转树，滚轮缩放，双击复位';
     }
   }
 
@@ -2021,7 +2023,7 @@
         if (!res.ok) return;
         const st = await res.json();
         if (st && st.warn) {
-          el.textContent = `今天站里已经有 ${st.today} 棵树了，额度快用完。做完先把图存下来。`;
+          el.textContent = `今天已经种了 ${st.today} 棵树，快到上限了，做完记得先存图`;
           el.hidden = false;
         } else {
           el.hidden = true;

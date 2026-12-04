@@ -389,7 +389,8 @@
 }
 .stage.theme-paper .view-tree-title { color: rgba(52, 32, 16, 0.92); text-shadow: 0 1px 8px rgba(255, 255, 255, 0.6); }
 @media (max-width: 430px) {
-  .view-tree-title { top: 22px; font-size: 17px; max-width: 62vw; }
+  /* 手机上放到顶栏正下方：和头像/GitHub 同一行会撞，名字长一点就糊在一起 */
+  .view-tree-title { top: 68px; font-size: 17px; max-width: 80vw; }
 }
 
 /* 树名：页面正上方居中，与头像/GitHub 同一条基线 */
