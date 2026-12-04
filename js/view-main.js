@@ -132,7 +132,7 @@ async function main() {
   window.__TREE_VIEW_DOCK = 150;
 
   // 动态 import：保证全局量在模块初始化前就绪
-  await import('./tree3d-main.js?v=175');
+  await import('./tree3d-main.js?v=176');
 
   const api = window.tree3dOrnaments;
   for (let i = 0; i < 200 && !(api && api.ready); i++) {

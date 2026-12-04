@@ -644,8 +644,9 @@ function init() {
       }
       mixer.addEventListener('finished', (e) => {
         if (e.action === clips.Facepalm) {
-          if (typeof window.treeMeSetAction === 'function') window.treeMeSetAction('idle');
-          else playAction('idle');
+          // 只把「画面」切回待机，绝不能动全局 state.action：
+          // 否则在贺卡里选「扶额」后 3.5 秒，分享出去的动作会被悄悄改成待机。
+          playAction('idle');
         }
       });
 

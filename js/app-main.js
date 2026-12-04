@@ -2074,7 +2074,13 @@
     // 只切换动作，不立刻重拍：等点「分享」/「保存」时再按新动作拍一次，
     // 否则每点一下都闪一张新图，很晕。
     function pickCardAction(key) {
-      if (!ACTIONS[key] || key === state.action) return;
+      if (!ACTIONS[key]) return;
+      if (key === state.action) {
+        // 同一动作再点一次 = 重播一遍，方便当场看效果
+        const m3 = window.tree3dMain;
+        if (m3 && typeof m3.playAction === 'function') m3.playAction(key, true);
+        return;
+      }
       setAction(key);
       syncCardActions();
       if (actionHintEl) {

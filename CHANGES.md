@@ -1714,3 +1714,40 @@ touch 拖动：transform 正常变化
 - 扫码页树名移到**页面顶部正中**（实测水平偏移 0px）
 
 验证：新域名建树 201、分享链接指向新域名、挂饰正常、树名居中
+
+
+---
+
+## v600：修「选了动作，分享出去变成待机」
+
+### 复现与定位
+`tree3d-main.js` 把「扶额（Facepalm）」设为只播一次，并监听 `finished`：
+
+```js
+if (e.action === clips.Facepalm) window.treeMeSetAction('idle');   // ← 这里
+```
+
+`treeMeSetAction` 就是 app-main 的 `setAction`，会改 `state.action` 并写存档。
+实测轮询：点「扶额」后 **第 7 个 500ms 采样点**（约 3.5s，片段播完）存档里的 action 从
+`facepalm` 变成 `idle` —— 所以只要写寄语超过 3.5 秒，分享出去的就是待机。
+
+### 修法
+`finished` 回调只把**画面**切回待机，不再动全局状态：
+
+```js
+playAction('idle');   // 视觉回待机，state.action 保持 facepalm
+```
+
+另外：同一个动作再点一次会**重播**（以前直接 return，没法二次预览）。
+
+### 验证
+```
+采样 14 次：stored 始终 facepalm，play 在片段结束后变 Idle（预期）
+端到端：等 6 秒再分享 → 快照 action = facepalm → 扫码页播放 Facepalm ✓
+```
+
+### 另外两条结论（不是 bug）
+- **康康舞 / 傻舞 / 打招呼**：实测扫码页分别播放 CanCan / SillyDance / Greeting，
+  额外动作包按需加载（6 个片段 vs 10 个），`pendingAction` 机制正常
+- **「照片没重拍」**：贺卡里的动作条只决定「扫码后跳什么」，照片要另外点
+  「把照片也换成「X」姿势」，这是设计如此，UI 上已有说明
