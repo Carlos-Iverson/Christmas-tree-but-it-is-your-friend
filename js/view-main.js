@@ -137,7 +137,7 @@ async function main() {
 
   // 动态 import：保证全局量在模块初始化前就绪
   try {
-  await import('./tree3d-main.js?v=179');
+  await import('./tree3d-main.js?v=181');
 } catch (_) {
   return fail('模型没加载出来', '检查一下网络，刷新试试。');
 }
@@ -179,15 +179,21 @@ async function main() {
   if (actEl) {
     const label = ACTION_LABEL[snap.action];
     const ornCount = (snap.ornaments || []).length;
-    // 说人话，不用「动作 · X · 挂饰 N 件」那种参数面板腔
-    let line;
-    if (label && ornCount) {
-      line = label === '待机' ? `待机中，挂了 ${ornCount} 件` : `正在跳${label}，挂了 ${ornCount} 件`;
-    } else if (label) {
-      line = label === '待机' ? '待机中' : `正在跳${label}`;
-    } else {
-      line = `挂了 ${ornCount} 件挂饰`;
-    }
+    // 说人话，而且「跳」只配给真的在跳舞的动作：
+    // 扶额、秀肌肉、学猩猩这种说「正在跳扶额」会很怪。
+    const PHRASE = {
+      idle: '待机中',
+      boxers: '正在跳拳击舞',
+      cancan: '正在跳康康舞',
+      sillydance: '正在跳傻舞',
+      greeting: '正在打招呼',
+      gorilla: '在学猩猩',
+      armflex: '在秀肌肉',
+      facepalm: '在扶额',
+    };
+    const verb = PHRASE[snap.action] || (label ? `正在${label}` : '');
+    let line = verb || '';
+    if (ornCount) line += line ? `，挂了 ${ornCount} 件` : `挂了 ${ornCount} 件挂饰`;
     actEl.textContent = line;
     actEl.hidden = false;
   }
@@ -324,7 +330,7 @@ async function main() {
       setTimeout(() => { hintEl.hidden = true; }, 400);
       window.removeEventListener('pointerdown', hideHint);
     };
-    setTimeout(hideHint, 3500);
+    setTimeout(hideHint, 5200);
     window.addEventListener('pointerdown', hideHint, { passive: true });
   }
 

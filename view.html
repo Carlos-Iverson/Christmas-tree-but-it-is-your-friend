@@ -18,8 +18,8 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://friendmas-tree.pages.dev/assets/og.jpg" />
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="./css/style.css?v=128" />
-  <link rel="stylesheet" href="./css/view.css?v=49" />
+  <link rel="stylesheet" href="./css/style.css?v=130" />
+  <link rel="stylesheet" href="./css/view.css?v=54" />
   <!-- 首屏先给一张模糊海报，避免长时间白屏/黑屏 -->
   <link rel="preload" as="image" href="./assets/og.jpg" />
   <link rel="preload" as="fetch" href="./assets/xmastree.glb" />
@@ -46,6 +46,7 @@
             <a class="view-tip" id="viewTip" href="#" hidden>为作者打赏</a>
           </div>
         </div>
+        <div class="view-tree-title" id="viewTreeName" hidden></div>
         <div class="view-top-right">
           <a class="view-gh" id="viewGithub" href="#" target="_blank" rel="noopener noreferrer" hidden>GitHub</a>
         </div>
@@ -62,8 +63,7 @@
             <div class="loader-bar"><i id="loaderFill"></i></div>
           </div>
         </div>
-        <div class="view-tree-title" id="viewTreeName" hidden></div>
-        <div class="view-hint" id="viewHint" hidden>拖动可 360° 看看这棵树</div>
+        <div class="view-hint" id="viewHint" hidden>双指放大缩小，单指拖动转着看</div>
         <div class="gift-card" id="giftCard" hidden>
           <p class="gift-text" id="giftText"></p>
           <span class="gift-sig">MERRY CHRISTMAS</span>
@@ -98,7 +98,7 @@
       }
     }
   </script>
-  <script src="./js/config.js?v=30"></script>
-  <script type="module" src="./js/view-main.js?v=43"></script>
+  <script src="./js/config.js?v=32"></script>
+  <script type="module" src="./js/view-main.js?v=45"></script>
 </body>
 </html>
