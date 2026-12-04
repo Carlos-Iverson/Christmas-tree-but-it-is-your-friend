@@ -13,6 +13,10 @@
 
 ---
 
+## 下载 / Download
+
+完整可部署包：**[BE TREE MY FRIEND v1.0.0](https://github.com/Carlos-Iverson/Christmas-tree-but-it-is-your-friend/releases/tag/v1.0.0)**（前端 + Pages Function + Worker + D1 schema，解压即部署）
+
 ## 它能做什么
 
 - **换脸**：上传照片 → 拖动裁切 → 三个滑杆调五官（外星眼距 / 大鼻子 / 香肠嘴），全程在浏览器本地完成
