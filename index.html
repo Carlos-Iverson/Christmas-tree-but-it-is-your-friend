@@ -27,7 +27,7 @@
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./assets/icon-180.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="./css/style.css?v=126" />
+  <link rel="stylesheet" href="./css/style.css?v=127" />
 </head>
 <body>
   <div class="page">
@@ -231,6 +231,7 @@
         <p class="card-spec" id="cardSpec"></p>
         <p class="card-hint">不满意可以退出去重新拍</p>
         <p class="card-hint card-hint-touch" id="cardSaveHint" hidden>长按上面的图片 → 保存到相册</p>
+        <p class="card-hint card-hint-quota" id="cardQuotaHint" hidden></p>
 
         <div class="card-actions-wrap">
           <span class="field-label">这一张用什么动作 <em id="cardActionHint">选好之后，扫码时树会跳这个动作</em></span>
@@ -301,6 +302,9 @@
             <div><b>点相机生成贺卡</b><p>带二维码，扫码就能看</p></div>
           </li>
         </ul>
+        <p class="intro-keep" id="introKeepHint">
+          贺卡和链接只保存在这台手机上。链接丢了就找不回来，生成之后记得先存图。
+        </p>
         <div class="intro-foot">
           <span id="introFootHint">转树 · 双指缩放 · 双击复位</span>
         </div>
@@ -332,13 +336,13 @@
       }
     }
   </script>
-  <script type="module" src="./js/tree3d-main.js?v=177"></script>
+  <script type="module" src="./js/tree3d-main.js?v=178"></script>
 
-  <script src="./js/config.js?v=28"></script>
+  <script src="./js/config.js?v=29"></script>
   <script src="./js/qrcode.js"></script>
-  <script defer src="./js/catalog.js?v=35"></script>
-  <script defer src="./js/sound.js?v=35"></script>
-  <script defer src="./js/face.js?v=44"></script>
-  <script defer src="./js/app-main.js?v=118"></script>
+  <script defer src="./js/catalog.js?v=36"></script>
+  <script defer src="./js/sound.js?v=36"></script>
+  <script defer src="./js/face.js?v=45"></script>
+  <script defer src="./js/app-main.js?v=119"></script>
 </body>
 </html>

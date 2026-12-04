@@ -34,8 +34,7 @@ const PUBLIC_ORIGIN = (process.env.PUBLIC_ORIGIN || arg('--origin') || '').repla
 
 /** Moderation / abuse limits — tune these two knobs first. */
 const LIMITS = {
-  perIpPerDay: Number(process.env.QUOTA_DAY || 8),
-  perIpPerHour: Number(process.env.QUOTA_HOUR || 4),
+  dailyTrees: Number(process.env.DAILY_TREES || 3000),
   maxTrees: Number(process.env.MAX_TREES || 20000),
   maxBody: 1_500_000,
   maxOrnaments: 24,
@@ -80,8 +79,7 @@ function takeQuota(ip) {
   if (!b) { b = { day, dayCount: 0, hour, hourCount: 0 }; ipBuckets.set(ip, b); }
   if (b.day !== day) { b.day = day; b.dayCount = 0; }
   if (b.hour !== hour) { b.hour = hour; b.hourCount = 0; }
-  if (b.dayCount >= LIMITS.perIpPerDay) return { ok: false, reason: 'day' };
-  if (b.hourCount >= LIMITS.perIpPerHour) return { ok: false, reason: 'hour' };
+  if (b.dayCount >= LIMITS.dailyTrees) return { ok: false, reason: 'capacity' };
   b.dayCount++;
   b.hourCount++;
   return { ok: true };
@@ -272,11 +270,9 @@ const server = createServer(async (req, res) => {
     }
     const quota = takeQuota(clientIp(req));
     if (!quota.ok) {
-      return send(res, 429, {
-        error: quota.reason === 'day' ? 'daily limit reached' : 'slow down a moment',
-        hint: quota.reason === 'day'
-          ? `同一网络今天已经做了 ${LIMITS.perIpPerDay} 棵树，明天再来`
-          : '你刚做过了，等一小时再试',
+      return send(res, 503, {
+        error: 'capacity',
+        hint: '今天的树太多了，额度用完了，明天再来。你刚才做的那张图还在本地，可以先存下来。',
       });
     }
 
@@ -319,5 +315,5 @@ server.listen(PORT, HOST, () => {
   console.log(`TREE ME server  →  ${shown}`);
   console.log(`  static root   : ${ROOT}`);
   console.log(`  trees stored  : ${TREES}`);
-  console.log(`  quota         : ${LIMITS.perIpPerHour}/h, ${LIMITS.perIpPerDay}/day per IP`);
+  console.log(`  quota         : ${LIMITS.dailyTrees}/day site-wide (no per-user cap)`);
 });

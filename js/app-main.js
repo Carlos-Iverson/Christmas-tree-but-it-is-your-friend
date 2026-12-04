@@ -1760,7 +1760,11 @@
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
         if (res.status === 429) {
-          shareErrorText = err.hint || '同一网络做得有点多，歇一会儿再试。';
+          shareErrorText = err.hint || '做得有点多，歇一会儿再试。';
+          showToast(shareErrorText, '!');
+        } else if (res.status === 503 || err.error === 'capacity') {
+          // 站点额度用完：明确告诉用户图还在本地，别以为白做了
+          shareErrorText = err.hint || '今天的额度用完了，明天再来。图还在本地，可以先存下来。';
           showToast(shareErrorText, '!');
         } else {
           shareErrorText = err.hint || err.error || '服务器暂时不可用。';
@@ -1999,12 +2003,32 @@
             syncBlessingCount();
           }
           openModal(cardModal);
+          checkCapacityHint();
           sound.sparkle();
         } finally {
           cardBtn.disabled = false;
         }
       });
     }
+    // 站点额度提醒：快用完时在贺卡下方给一句话，别让用户最后一刻才发现
+    async function checkCapacityHint() {
+      const el = document.getElementById('cardQuotaHint');
+      if (!el) return;
+      const cfg = window.TREE_ME_CONFIG || {};
+      const base = cfg.shareApi || '';
+      try {
+        const res = await fetch(base + '/api/stats', { cache: 'no-store' });
+        if (!res.ok) return;
+        const st = await res.json();
+        if (st && st.warn) {
+          el.textContent = `今天站里已经有 ${st.today} 棵树了，额度快用完。做完先把图存下来。`;
+          el.hidden = false;
+        } else {
+          el.hidden = true;
+        }
+      } catch (_) { /* 没网就不提示 */ }
+    }
+
     function downloadCard() {
       if (!cardShot) return;
       const a = document.createElement('a');

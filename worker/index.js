@@ -12,23 +12,25 @@
  */
 
 const LIMITS = {
-  // 默认值；可在 wrangler.toml 的 [vars] 或 Dashboard 里覆盖
-  perIpPerDay: 30,
-  perIpPerHour: 12,
-  maxTrees: 20000,
+  // 不限制个人：做多少棵都行。
+  // 只留一道「站点总量」闸门，用来在免费额度用完前给用户一个体面的提示，
+  // 而不是让 D1 直接报错（那时用户只会看到「网络没连上」）。
+  dailyTrees: 3000,      // 每天最多新建 3000 棵（D1 免费 10 万写/天，留足余量）
+  warnAt: 0.8,           // 用掉 80% 就在前端提示「今天快满了」
+  maxTrees: 20000,       // 存量上限，防无限增长
   maxBody: 1_500_000,
   maxOrnaments: 24,
-  maxFace: 420_000,   // 512px JPEG 约 60~90KB；老的 PNG 数据也能过
+  maxFace: 420_000,      // 512px JPEG 约 60~90KB；老的 PNG 数据也能过
   dedupeMs: 10 * 60 * 1000,
 };
 
 const ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
 
 function limitsFor(env) {
+  // 站点日额度可在 wrangler.toml 的 [vars] 或 Dashboard 覆盖（DAILY_TREES）
   return {
     ...LIMITS,
-    perIpPerDay: Number(env.QUOTA_DAY || LIMITS.perIpPerDay),
-    perIpPerHour: Number(env.QUOTA_HOUR || LIMITS.perIpPerHour),
+    dailyTrees: Number(env.DAILY_TREES || LIMITS.dailyTrees),
   };
 }
 
@@ -235,23 +237,21 @@ async function createTree(request, env) {
   ).bind(sig, Date.now() - LIMITS.dedupeMs).first();
   if (dup) return json({ id: dup.id, url: viewUrl(origin, dup.id), reused: true });
 
-  // 配额
-  const ipHash = (await sha1Hex(clientIp(request, env))).slice(0, 16);
-  const dayAgo = Date.now() - 86400000;
-  const hourAgo = Date.now() - 3600000;
-  const row = await env.DB.prepare(
-    'SELECT COUNT(*) AS day, SUM(CASE WHEN created_at > ? THEN 1 ELSE 0 END) AS hour FROM trees WHERE ip = ? AND created_at > ?',
-  ).bind(hourAgo, ipHash, dayAgo).first();
-  if ((row?.day || 0) >= L.perIpPerDay) {
-    return json({ error: 'daily limit reached', hint: `同一网络今天已经做了 ${L.perIpPerDay} 棵树，明天再来` }, 429);
-  }
-  if ((row?.hour || 0) >= L.perIpPerHour) {
-    return json({ error: 'slow down a moment', hint: '你刚做过了，等一会儿再试' }, 429);
+  // 站点总量闸门（不再按 IP 限制个人）
+  const dayStart = new Date().setUTCHours(0, 0, 0, 0);
+  const today = await env.DB.prepare(
+    'SELECT COUNT(*) AS n FROM trees WHERE created_at > ?',
+  ).bind(dayStart).first();
+  if ((today?.n || 0) >= L.dailyTrees) {
+    return json({
+      error: 'capacity',
+      hint: '今天的树太多了，额度用完了，明天再来。你刚才做的那张图还在本地，可以先存下来。',
+    }, 503);
   }
 
   const total = await env.DB.prepare('SELECT COUNT(*) AS n FROM trees').first();
   if ((total?.n || 0) >= LIMITS.maxTrees) {
-    return json({ error: 'full', hint: '今天的树太多了，明天再来' }, 503);
+    return json({ error: 'capacity', hint: '站点里的树已经满了，明天再来' }, 503);
   }
 
   const id = newId();
@@ -259,22 +259,14 @@ async function createTree(request, env) {
   // 去重必须原子：并发下「先查再插」会各插一行，6 个相同请求会生成 6 棵树。
   // 用 UNIQUE(sig) + INSERT OR IGNORE，冲突时把已存在的那条读回来复用。
   const ins = await env.DB.prepare(
-    `INSERT OR IGNORE INTO trees (id, data, created_at, ip, sig)
-     SELECT ?, ?, ?, ?, ?
-     WHERE (SELECT COUNT(*) FROM trees WHERE ip = ? AND created_at > ?) < ?`,
-  ).bind(id, JSON.stringify(snap), Date.now(), ipHash, sig, ipHash, hourAgo, L.perIpPerHour).run();
+    'INSERT OR IGNORE INTO trees (id, data, created_at, ip, sig) VALUES (?, ?, ?, ?, ?)',
+  ).bind(id, JSON.stringify(snap), Date.now(), null, sig).run();
   const changed = ins && ins.meta ? ins.meta.changes : undefined;
   if (changed === 0) {
-    const overLimit = await env.DB.prepare(
-      'SELECT COUNT(*) AS hour FROM trees WHERE ip = ? AND created_at > ?',
-    ).bind(ipHash, hourAgo).first();
-    if ((overLimit?.hour || 0) >= L.perIpPerHour) {
-      return json({ error: 'rate limited', hint: `同一网络一小时内最多 ${L.perIpPerHour} 棵，过一会儿再来` }, 429);
-    }
+    // 只有一种可能：sig 撞了（10 分钟内的同一棵树），复用已存在的那条
     const dup = await env.DB.prepare('SELECT id FROM trees WHERE sig = ? LIMIT 1').bind(sig).first();
     if (dup) return json({ id: dup.id, url: viewUrl(origin, dup.id), reused: true });
   }
-
 
   return json({ id, url: viewUrl(origin, id) }, 201);
 }
@@ -300,6 +292,18 @@ async function readTree(id, env, ctx) {
 }
 
 async function stats(env) {
+  const L = limitsFor(env);
   const row = await env.DB.prepare('SELECT COUNT(*) AS n FROM trees').first();
-  return json({ trees: row?.n || 0 });
+  const dayStart = new Date().setUTCHours(0, 0, 0, 0);
+  const todayRow = await env.DB.prepare(
+    'SELECT COUNT(*) AS n FROM trees WHERE created_at > ?',
+  ).bind(dayStart).first();
+  const today = todayRow?.n || 0;
+  return json({
+    trees: row?.n || 0,
+    today,
+    capacity: L.dailyTrees,
+    remaining: Math.max(0, L.dailyTrees - today),
+    warn: today >= Math.floor(L.dailyTrees * L.warnAt),
+  });
 }
