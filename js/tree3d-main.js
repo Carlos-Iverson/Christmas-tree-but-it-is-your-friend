@@ -15,7 +15,8 @@ const ACTION_NAMES = {
   sillydance: 'SillyDance',
   greeting: 'Greeting',
 };
-const ONE_SHOT = new Set(['Facepalm']);
+  // 所有动作都循环播放（扶额以前只播一次，播完会被自动切回待机）
+  const ONE_SHOT = new Set();
 
 // 有些内置片段的结尾是「静止 hold」（实测 Greeting 最后 0.5s 手完全不动、
 // 中段也只有 0.002~0.01 的微动），循环起来看着像动作停掉了。

@@ -256,9 +256,25 @@ async function createTree(request, env) {
 
   const id = newId();
   snap.id = id;
-  await env.DB.prepare(
-    'INSERT INTO trees (id, data, created_at, ip, sig) VALUES (?, ?, ?, ?, ?)',
-  ).bind(id, JSON.stringify(snap), Date.now(), ipHash, sig).run();
+  // 去重必须原子：并发下「先查再插」会各插一行，6 个相同请求会生成 6 棵树。
+  // 用 UNIQUE(sig) + INSERT OR IGNORE，冲突时把已存在的那条读回来复用。
+  const ins = await env.DB.prepare(
+    `INSERT OR IGNORE INTO trees (id, data, created_at, ip, sig)
+     SELECT ?, ?, ?, ?, ?
+     WHERE (SELECT COUNT(*) FROM trees WHERE ip = ? AND created_at > ?) < ?`,
+  ).bind(id, JSON.stringify(snap), Date.now(), ipHash, sig, ipHash, hourAgo, L.perIpPerHour).run();
+  const changed = ins && ins.meta ? ins.meta.changes : undefined;
+  if (changed === 0) {
+    const overLimit = await env.DB.prepare(
+      'SELECT COUNT(*) AS hour FROM trees WHERE ip = ? AND created_at > ?',
+    ).bind(ipHash, hourAgo).first();
+    if ((overLimit?.hour || 0) >= L.perIpPerHour) {
+      return json({ error: 'rate limited', hint: `同一网络一小时内最多 ${L.perIpPerHour} 棵，过一会儿再来` }, 429);
+    }
+    const dup = await env.DB.prepare('SELECT id FROM trees WHERE sig = ? LIMIT 1').bind(sig).first();
+    if (dup) return json({ id: dup.id, url: viewUrl(origin, dup.id), reused: true });
+  }
+
 
   return json({ id, url: viewUrl(origin, id) }, 201);
 }

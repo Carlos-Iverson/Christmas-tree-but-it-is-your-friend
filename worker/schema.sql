@@ -8,4 +8,4 @@
 
 CREATE INDEX IF NOT EXISTS idx_trees_created_at ON trees (created_at);
 CREATE INDEX IF NOT EXISTS idx_trees_ip_time ON trees (ip, created_at);
-CREATE INDEX IF NOT EXISTS idx_trees_sig ON trees (sig, created_at);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_trees_sig ON trees (sig);
